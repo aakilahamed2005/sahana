@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Eval outputs
+eval/results*.csv
+
+# Media scratch
+*.opus.tmp
+tmp/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

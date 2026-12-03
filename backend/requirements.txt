@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+google-genai
+google-adk
+google-cloud-firestore
+google-cloud-storage
+google-cloud-speech
+python-telegram-bot
+numpy
+pandas
+scikit-learn
