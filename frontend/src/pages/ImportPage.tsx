@@ -1,12 +1,18 @@
+import { Upload } from "lucide-react"
+
 export default function ImportPage() {
   return (
-    <div className="mx-auto max-w-xl p-8">
-      <h1 className="mb-2 text-2xl font-semibold">WhatsApp import</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Drop a WhatsApp group export (.zip with media). Every message becomes a case on the command centre.
-      </p>
-      <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed text-sm text-muted-foreground">
-        Coming in part 7: drag and drop the exported .zip here
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-xl px-6 py-10">
+        <h1 className="text-2xl font-bold tracking-tight">Import a WhatsApp group</h1>
+        <p className="mt-2 mb-8 text-[15px] leading-relaxed text-muted-foreground">
+          In WhatsApp, open the group, choose Export chat and include media. Drop the .zip here and every message
+          becomes a case in the command centre.
+        </p>
+        <div className="flex h-52 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-input bg-card text-sm text-muted-foreground">
+          <Upload className="size-7" aria-hidden />
+          Import arrives in a later part
+        </div>
       </div>
     </div>
   )

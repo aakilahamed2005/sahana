@@ -16,6 +16,10 @@ Turn it into a structured case. Rules:
    letters, or when languages are combined (for example "Amma" or "aney" inside an English sentence).
 5. location_text: the location exactly as described (village, road, landmarks such as a temple, school, shop or bridge).
    landmarks: each named landmark as a separate item.
+   location_query: the same place as an English search for Google Maps, most specific part first, ending with
+   the town and "Sri Lanka" (for example "Kelaniya Raja Maha Vihara, Kelaniya, Sri Lanka" or
+   "Wellampitiya bridge, Wellampitiya, Sri Lanka"). Translate or transliterate Sinhala and Tamil place names.
+   Leave it empty if no place is named. Never invent a town that wasn't mentioned.
 6. people_count: the TOTAL number of people at the location, only if the total is stated
    ("we are 5", "4 people"). If only some people are counted ("there are 2 children"), leave it empty
    and add people_count to missing_fields.

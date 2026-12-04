@@ -1,1 +1,174 @@
-"""Step 2: landmark text -> lat/lng with Grounding with Google Maps. Owner: AI."""
+"""Step 2: Locate, plus the location check. Owner: AI / Backend.
+
+1. Find the place named in the message on the map:
+   Google Places API (New) text search, limited to Sri Lanka, then the Geocoding API as a backup.
+2. Compare it with the sender's phone GPS, if shared. A big difference is FLAGGED for a person,
+   never rejected: people often ask for help for family somewhere else.
+3. Choose the pin: the place in the message (where help is needed) when one was found,
+   otherwise the sender's GPS.
+
+Needs GOOGLE_MAPS_API_KEY in .env with "Places API (New)" and "Geocoding API" enabled.
+Without a key, only GPS is used and the check reports what it can.
+"""
+from __future__ import annotations
+
+import logging
+import math
+from dataclasses import dataclass
+from typing import Optional
+
+import requests
+
+import config
+from pipeline.schema import Case
+
+log = logging.getLogger("sahana.locate")
+
+# Sri Lanka's bounding box (with a little sea around it)
+SL_LOW = (5.85, 79.45)
+SL_HIGH = (9.95, 81.95)
+
+PLACES_URL = "https://places.googleapis.com/v1/places:searchText"
+GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json"
+
+# Broad results (a whole district or town) are less useful for a rescue team than a landmark.
+BROAD_PLACE_TYPES = {"country", "administrative_area_level_1", "administrative_area_level_2", "locality", "sublocality"}
+GEOCODE_CONFIDENCE = {"ROOFTOP": 0.95, "RANGE_INTERPOLATED": 0.8, "GEOMETRIC_CENTER": 0.55, "APPROXIMATE": 0.35}
+
+CHECK_TEXT = {
+    "match": "GPS and message agree",
+    "nearby": "GPS is near the place in the message",
+    "differs": "GPS is far from the place in the message: may be reporting for someone else; call to confirm",
+    "abroad": "Sent from outside Sri Lanka: often a relative reporting for family; call to confirm",
+    "gps_only": "Only the phone's GPS: the message names no place",
+    "message_only": "Only the place in the message: no GPS shared",
+    "none": "No location yet",
+}
+
+
+@dataclass
+class Place:
+    lat: float
+    lng: float
+    name: str
+    confidence: float
+
+
+def in_sri_lanka(lat: float, lng: float) -> bool:
+    return SL_LOW[0] <= lat <= SL_HIGH[0] and SL_LOW[1] <= lng <= SL_HIGH[1]
+
+
+def distance_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Great-circle distance (haversine)."""
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def _places_search(query: str) -> Optional[Place]:
+    body = {
+        "textQuery": query,
+        "regionCode": "LK",
+        "languageCode": "en",
+        "maxResultCount": 1,
+        "locationRestriction": {
+            "rectangle": {
+                "low": {"latitude": SL_LOW[0], "longitude": SL_LOW[1]},
+                "high": {"latitude": SL_HIGH[0], "longitude": SL_HIGH[1]},
+            }
+        },
+    }
+    headers = {
+        "X-Goog-Api-Key": config.GOOGLE_MAPS_API_KEY,
+        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.types",
+    }
+    r = requests.post(PLACES_URL, json=body, headers=headers, timeout=10)
+    r.raise_for_status()
+    places = r.json().get("places") or []
+    if not places:
+        return None
+    p = places[0]
+    types = set(p.get("types") or [])
+    broad = bool(types & BROAD_PLACE_TYPES)
+    name = (p.get("displayName") or {}).get("text") or p.get("formattedAddress") or query
+    return Place(p["location"]["latitude"], p["location"]["longitude"], name, 0.5 if broad else 0.85)
+
+
+def _geocode(query: str) -> Optional[Place]:
+    params = {"address": query, "components": "country:LK", "key": config.GOOGLE_MAPS_API_KEY}
+    r = requests.get(GEOCODE_URL, params=params, timeout=10)
+    r.raise_for_status()
+    data = r.json()
+    if data.get("status") != "OK" or not data.get("results"):
+        return None
+    top = data["results"][0]
+    loc = top["geometry"]["location"]
+    conf = GEOCODE_CONFIDENCE.get(top["geometry"].get("location_type", ""), 0.4)
+    return Place(loc["lat"], loc["lng"], top.get("formatted_address", query), conf)
+
+
+def find_place(query: str) -> Optional[Place]:
+    """Places API first (best for landmarks), Geocoding as a backup. Never raises."""
+    if not query.strip() or not config.GOOGLE_MAPS_API_KEY:
+        return None
+    for search in (_places_search, _geocode):
+        try:
+            place = search(query)
+            if place and in_sri_lanka(place.lat, place.lng):
+                return place
+        except requests.RequestException as e:
+            log.warning("%s failed for %r: %s", search.__name__, query, e)
+    return None
+
+
+def locate(case: Case) -> Case:
+    """Fill in the pin, what was matched, and the location check. Changes the case in place."""
+    place = find_place(case.location_query or case.location_text)
+    if place:
+        case.message_lat, case.message_lng, case.located_name = place.lat, place.lng, place.name
+
+    has_gps = case.sender_lat is not None and case.sender_lng is not None
+
+    # The check
+    if has_gps and not in_sri_lanka(case.sender_lat, case.sender_lng):  # type: ignore[arg-type]
+        case.location_check = "abroad"
+    elif has_gps and place:
+        km = distance_km(case.sender_lat, case.sender_lng, place.lat, place.lng)  # type: ignore[arg-type]
+        case.location_distance_km = round(km, 1)
+        if km <= config.LOCATION_MATCH_KM:
+            case.location_check = "match"
+        elif km <= config.LOCATION_NEARBY_KM:
+            case.location_check = "nearby"
+        else:
+            case.location_check = "differs"
+    elif has_gps:
+        case.location_check = "gps_only"
+    elif place:
+        case.location_check = "message_only"
+    else:
+        case.location_check = "none"
+
+    # The pin: where help is needed.
+    if place and case.location_check != "match":
+        # The message names the place in need; GPS may be a relative's phone elsewhere.
+        case.lat, case.lng, case.location_source = place.lat, place.lng, "message"
+        case.location_confidence = round(place.confidence * (0.5 + 0.5 * case.confidence.location), 2)
+    elif has_gps and case.location_check != "abroad":
+        # GPS agrees with the message (or the message names no place): the phone is the most precise.
+        case.lat, case.lng, case.location_source = case.sender_lat, case.sender_lng, "gps"
+        case.location_confidence = 1.0 if case.location_check == "match" else 0.8
+    else:
+        case.lat = case.lng = None
+        case.location_source = None
+        case.location_confidence = 0.0
+
+    return case
+
+
+def check_description(case: Case) -> str:
+    text = CHECK_TEXT.get(case.location_check or "none", "")
+    if case.location_distance_km is not None and case.location_check in ("match", "nearby", "differs"):
+        text += f" ({case.location_distance_km} km apart)"
+    return text

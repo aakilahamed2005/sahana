@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Case } from "@/lib/types"
-import { fetchCases } from "@/lib/api"
-import { byUrgency } from "@/lib/labels"
+import { assignCase, fetchCases, retryCase } from "@/lib/api"
+import { PRIORITY, byUrgency, isReading } from "@/lib/labels"
 import { SAMPLE_CASES } from "@/lib/sampleCases"
 import { CaseCard } from "@/components/CaseCard"
 import { CaseDetail } from "@/components/CaseDetail"
@@ -16,8 +16,6 @@ export default function CommandPage() {
   const [offline, setOffline] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lane, setLane] = useState<Lane>("queue")
-  // Assignments made here before a backend "assign" endpoint exists (part 4).
-  const [localAssign, setLocalAssign] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
     try {
@@ -37,13 +35,24 @@ export default function CommandPage() {
     return () => clearInterval(t)
   }, [load])
 
-  const all = useMemo(
-    () =>
-      cases.map((c) =>
-        localAssign[c.id] ? { ...c, status: "assigned" as const, assigned_team: localAssign[c.id] } : c,
-      ),
-    [cases, localAssign],
-  )
+  const all = cases
+
+  // Replace one case in the list with the version the backend returned.
+  const upsert = (updated: Case) => setCases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
+
+  async function onAssign(id: string, team: string) {
+    if (offline) {
+      // Sample mode: no backend, so only change it on screen.
+      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, status: "assigned", assigned_team: team } : c)))
+      return
+    }
+    upsert(await assignCase(id, team))
+  }
+
+  async function onRetry(id: string) {
+    if (offline) return
+    upsert(await retryCase(id))
+  }
 
   const lanes = useMemo(() => {
     const open = all.filter((c) => c.status === "open")
@@ -55,6 +64,7 @@ export default function CommandPage() {
   }, [all])
 
   const stats = {
+    reading: all.filter(isReading).length,
     open: all.filter((c) => c.status === "open").length,
     critical: all.filter((c) => c.status === "open" && c.priority === 1).length,
     merged: all.reduce((n, c) => n + Math.max(0, c.merged_count - 1), 0),
@@ -66,29 +76,30 @@ export default function CommandPage() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Top bar: live counts */}
-      <div className="flex flex-wrap items-center gap-6 border-b px-4 py-2 text-sm">
-        <Stat label="Open" value={stats.open} />
-        <Stat label="Critical" value={stats.critical} className="text-red-600" />
-        <Stat label="Duplicates merged" value={stats.merged} />
-        <Stat label="Needs review" value={stats.review} className="text-amber-600" />
+      {/* Live counts */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-1 border-b bg-card px-4 py-2.5">
+        <Stat label="open" value={stats.open} />
+        <Stat label="critical" value={stats.critical} color="#d42a1f" />
+        <Stat label="need review" value={stats.review} color="#c99700" />
+        <Stat label="duplicates merged" value={stats.merged} />
+        <Stat label="waiting for AI" value={stats.reading} color="#1c5d8c" />
         {offline && (
-          <span className="ml-auto rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">
-            Backend offline: showing sample cases
+          <span className="ml-auto rounded bg-[#faf2d6] px-2 py-1 text-xs text-[#7d5e00]">
+            Can't reach the backend. Showing sample cases.
           </span>
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[340px_1fr_380px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[360px_1fr_400px]">
         {/* Left: queue */}
-        <aside className="flex min-h-0 flex-col border-r">
-          <div className="flex gap-1 border-b p-2">
+        <aside className="flex min-h-0 flex-col border-r bg-card">
+          <div className="flex border-b px-2" role="tablist" aria-label="Case lanes">
             <LaneTab active={lane === "queue"} onClick={() => setLane("queue")} label="Queue" n={lanes.queue.length} />
             <LaneTab active={lane === "review"} onClick={() => setLane("review")} label="Review" n={lanes.review.length} />
             <LaneTab active={lane === "assigned"} onClick={() => setLane("assigned")} label="Assigned" n={lanes.assigned.length} />
           </div>
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
-            {shown.length === 0 && <p className="p-4 text-sm text-muted-foreground">Nothing here.</p>}
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {shown.length === 0 && <p className="p-6 text-sm text-muted-foreground">{EMPTY[lane]}</p>}
             {shown.map((c) => (
               <CaseCard key={c.id} c={c} selected={c.id === selectedId} onSelect={setSelectedId} />
             ))}
@@ -98,25 +109,31 @@ export default function CommandPage() {
         {/* Centre: map */}
         <section className="relative min-h-0">
           <CaseMap cases={all.filter((c) => c.status === "open")} selectedId={selectedId} onSelect={setSelectedId} />
+          <Legend unplaced={all.filter((c) => c.status === "open" && c.lat === null).length} />
         </section>
 
         {/* Right: detail */}
-        <aside className="min-h-0 overflow-y-auto border-l">
-          <CaseDetail
-            c={selected}
-            onAssign={(id, team) => setLocalAssign((prev) => ({ ...prev, [id]: team }))}
-          />
+        <aside className="min-h-0 overflow-y-auto border-l bg-card">
+          <CaseDetail c={selected} onAssign={onAssign} onRetry={onRetry} />
         </aside>
       </div>
     </div>
   )
 }
 
-function Stat({ label, value, className }: { label: string; value: number; className?: string }) {
+const EMPTY: Record<Lane, string> = {
+  queue: "No open cases. New requests appear here within a few seconds.",
+  review: "Nothing needs review. Cases the AI is unsure about land here.",
+  assigned: "No cases assigned yet. Assign a team from a case's details.",
+}
+
+function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className={cn("text-xl font-semibold tabular-nums", className)}>{value}</span>
-      <span className="text-muted-foreground">{label}</span>
+      <span className="text-xl font-bold tabular-nums" style={color && value > 0 ? { color } : undefined}>
+        {value}
+      </span>
+      <span className="text-sm text-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -125,13 +142,36 @@ function LaneTab({ active, onClick, label, n }: { active: boolean; onClick: () =
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
       className={cn(
-        "flex-1 rounded-md px-2 py-1 text-sm",
-        active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
+        "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm transition-colors",
+        active ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
       )}
     >
-      {label} <span className="tabular-nums opacity-70">{n}</span>
+      {label}
+      <span className="rounded bg-secondary px-1.5 text-xs tabular-nums text-muted-foreground">{n}</span>
     </button>
+  )
+}
+
+function Legend({ unplaced }: { unplaced: number }) {
+  return (
+    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] rounded-md border bg-card/95 px-3 py-2 text-xs">
+      <div className="flex gap-3">
+        {([1, 2, 3, 4] as const).map((p) => (
+          <span key={p} className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full" style={{ backgroundColor: PRIORITY[p].hex }} />
+            {PRIORITY[p].label}
+          </span>
+        ))}
+      </div>
+      {unplaced > 0 && (
+        <p className="mt-1.5 text-muted-foreground">
+          {unplaced} open {unplaced === 1 ? "case has" : "cases have"} no location yet and {unplaced === 1 ? "is" : "are"} only in the queue
+        </p>
+      )}
+    </div>
   )
 }

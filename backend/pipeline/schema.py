@@ -56,6 +56,9 @@ class CaseExtraction(BaseModel):
     summary_en: str = Field(description="One-sentence English summary")
     summary_local: str = Field(description="One-sentence summary in the sender's language")
     location_text: str = Field("", description="Location as the sender described it")
+    location_query: str = Field(
+        "", description="English Google Maps search for that place, ending in 'Sri Lanka'; empty if no place is named"
+    )
     landmarks: list[str] = []
     people_count: Optional[int] = None
     vulnerable: list[Vulnerable] = []
@@ -67,17 +70,54 @@ class CaseExtraction(BaseModel):
     confidence: Confidence = Confidence()
 
 
+class AiStatus(str, Enum):
+    waiting = "waiting"        # saved, in the queue for Gemini
+    processing = "processing"  # Gemini is reading it now
+    done = "done"              # AI fields are filled in
+    failed = "failed"          # AI couldn't read it: a person must (nothing is lost)
+
+
 class Case(CaseExtraction):
-    """A stored case in Firestore: the extraction plus what later steps add."""
+    """A stored case: the sender's message, what the AI understood, and what later steps add.
+
+    A case is saved the moment a message arrives, before the AI has read it, so every
+    AI field has an empty default until processing fills it in.
+    """
 
     id: str
     source: str = Field(description="web | telegram | whatsapp_import")
-    media_urls: list[str] = []
     created_at: str
-    # Step 2: Locate
+    updated_at: str = ""
+
+    # What the sender sent (kept as-is so a person can always read the original)
+    raw_text: Optional[str] = None
+    media_urls: list[str] = []          # served by the backend, e.g. /media/<id>.ogg
+    media_mime: Optional[str] = None
+    sender_lat: Optional[float] = None  # GPS from the sender's phone, if shared
+    sender_lng: Optional[float] = None
+
+    # Queue state
+    ai_status: AiStatus = AiStatus.waiting
+    attempts: int = 0
+    ai_error: Optional[str] = None
+
+    # Step 1 fields, empty until the AI has read the message
+    language: Optional[Language] = None  # type: ignore[assignment]
+    transcript_original: str = ""
+    summary_en: str = ""
+    summary_local: str = ""
+
+    # Step 2: Locate. lat/lng is where help is needed (the pin on the map).
     lat: Optional[float] = None
     lng: Optional[float] = None
     location_confidence: float = 0.0
+    location_source: Optional[str] = None      # "message" | "gps"
+    located_name: Optional[str] = None         # what Google Maps matched, e.g. "Kelaniya Raja Maha Vihara"
+    message_lat: Optional[float] = None        # where the message text points
+    message_lng: Optional[float] = None
+    # Location check: does the sender's GPS agree with the place in the message? A flag, never a rejection.
+    location_check: Optional[str] = None       # match | nearby | differs | abroad | gps_only | message_only | none
+    location_distance_km: Optional[float] = None
     # Step 3: See
     water_depth: Optional[str] = None          # ankle | knee | waist | roof
     image_flag: Optional[str] = None           # e.g. "possibly reused" (advice only)

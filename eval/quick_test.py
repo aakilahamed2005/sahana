@@ -5,6 +5,7 @@ Start the backend first (uvicorn main:app --reload --port 8000), then from the r
     python eval/quick_test.py                # text messages from eval/quick_messages.json
     python eval/quick_test.py --audio        # also every file in spike/audio/
 
+Each message is saved at once and read by the AI queue; the script waits for the result.
 Prints a pass/check table and writes eval/quick_results.csv.
 This is a smoke test, not the real evaluation: the 120-message set comes later.
 """
@@ -47,18 +48,35 @@ def check(case: dict, expect: dict) -> list[str]:
     return problems
 
 
+def wait_for_ai(case_id: str, limit: float = 240) -> dict | None:
+    """The API replies before the AI has read the message; poll until it has."""
+    end = time.time() + limit
+    while time.time() < end:
+        r = requests.get(f"{API.rsplit('/messages', 1)[0]}/cases/{case_id}", timeout=10)
+        if r.ok and r.json().get("ai_status") in ("done", "failed"):
+            return r.json()
+        time.sleep(1.5)
+    return None
+
+
 def send(text: str | None = None, audio: Path | None = None) -> tuple[dict | None, float, str]:
     start = time.time()
     try:
         if audio:
             with open(audio, "rb") as f:
-                r = requests.post(API, files={"file": (audio.name, f)}, data={"source": "web"}, timeout=180)
+                r = requests.post(API, files={"file": (audio.name, f)}, data={"source": "web"}, timeout=60)
         else:
-            r = requests.post(API, data={"text": text, "source": "web"}, timeout=180)
+            r = requests.post(API, data={"text": text, "source": "web"}, timeout=60)
+        if not r.ok:
+            return None, time.time() - start, f"HTTP {r.status_code}: {r.text[:200]}"
+        saved_in = time.time() - start
+        case = wait_for_ai(r.json()["id"])
         secs = time.time() - start
-        if r.ok:
-            return r.json(), secs, ""
-        return None, secs, f"HTTP {r.status_code}: {r.text[:200]}"
+        if case is None:
+            return None, secs, f"saved in {saved_in:.1f}s but the AI hadn't finished after 4 minutes"
+        if case["ai_status"] == "failed":
+            return None, secs, f"AI failed: {case.get('ai_error')}"
+        return case, secs, ""
     except requests.RequestException as e:
         return None, time.time() - start, str(e)
 

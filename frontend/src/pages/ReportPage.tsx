@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import { Camera, Check, MapPin, Mic, Square } from "lucide-react"
 import type { Case } from "@/lib/types"
-import { submitMessage } from "@/lib/api"
+import { fetchCase, submitMessage } from "@/lib/api"
 import { scriptFont } from "@/lib/labels"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -28,6 +29,8 @@ const T: Record<UiLang, Record<string, string>> = {
     sent: "Received. Your reference number:",
     recorded: "Voice note ready",
     again: "Send another",
+    understood: "What we understood",
+    reading: "We're reading your message. You don't need to stay on this page.",
   },
   si: {
     title: "උදව් ඉල්ලන්න",
@@ -42,6 +45,8 @@ const T: Record<UiLang, Record<string, string>> = {
     sent: "ලැබුණා. ඔබේ යොමු අංකය:",
     recorded: "හඬ පණිවිඩය සූදානම්",
     again: "තවත් එකක් යවන්න",
+    understood: "අපට තේරුණු දේ",
+    reading: "අපි ඔබේ පණිවිඩය කියවමින් සිටිමු. ඔබට මෙම පිටුවේ රැඳී සිටීමට අවශ්‍ය නැත.",
   },
   ta: {
     title: "உதவி கேளுங்கள்",
@@ -56,6 +61,8 @@ const T: Record<UiLang, Record<string, string>> = {
     sent: "பெறப்பட்டது. உங்கள் குறிப்பு எண்:",
     recorded: "குரல் செய்தி தயார்",
     again: "இன்னொன்று அனுப்பு",
+    understood: "நாங்கள் புரிந்துகொண்டது",
+    reading: "உங்கள் செய்தியை படிக்கிறோம். நீங்கள் இந்தப் பக்கத்தில் இருக்க வேண்டியதில்லை.",
   },
 }
 
@@ -74,6 +81,26 @@ export default function ReportPage() {
   const t = T[lang]
 
   useEffect(() => () => recorder.current?.stream.getTracks().forEach((tr) => tr.stop()), [])
+
+  // The backend replies before the AI has read the message. Check back for a couple of
+  // minutes so the sender can see what was understood, in their own language.
+  useEffect(() => {
+    if (!result || result.ai_status === "done" || result.ai_status === "failed") return
+    let tries = 0
+    const timer = setInterval(async () => {
+      tries += 1
+      try {
+        const latest = await fetchCase(result.id)
+        if (latest.ai_status === "done" || latest.ai_status === "failed" || tries > 40) {
+          setResult(latest)
+          clearInterval(timer)
+        }
+      } catch {
+        if (tries > 40) clearInterval(timer)
+      }
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [result])
 
   async function toggleRecording() {
     if (recording) {
@@ -143,109 +170,141 @@ export default function ReportPage() {
   }
 
   const font = scriptFont(lang)
+  const canSend = !busy && !recording && (text.trim().length > 0 || file !== null)
 
   return (
-    <div className="mx-auto h-full max-w-md overflow-y-auto p-4">
-      <div className="mb-4 flex justify-end gap-1">
-        {(["si", "ta", "en"] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setLang(l)}
-            className={cn(
-              "rounded-md px-3 py-1 text-sm",
-              lang === l ? "bg-foreground text-background" : "border text-muted-foreground",
-              scriptFont(l),
-            )}
-          >
-            {l === "si" ? "සිං" : l === "ta" ? "தமி" : "EN"}
-          </button>
-        ))}
-      </div>
-
-      <h1 className={cn("mb-2 text-2xl font-semibold", font)}>{t.title}</h1>
-      <p className={cn("mb-6 text-sm text-muted-foreground", font)}>{t.intro}</p>
-
-      {result ? (
-        <div className="space-y-4 rounded-lg border p-4">
-          <p className={font}>{t.sent}</p>
-          <p className="text-3xl font-bold tracking-wider">{result.id.toUpperCase()}</p>
-          <p className={cn("text-sm text-muted-foreground", scriptFont(result.language))}>
-            {result.summary_local || result.summary_en}
-          </p>
-          <Button className={cn("w-full", font)} onClick={reset}>
-            {t.again}
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto flex min-h-full max-w-md flex-col px-5 py-6">
+        {/* Language first: someone in a flood shouldn't have to read English to find it */}
+        <div className="mb-8 grid grid-cols-3 rounded-lg border bg-card p-1" role="radiogroup" aria-label="Language">
+          {(["si", "ta", "en"] as const).map((l) => (
             <button
+              key={l}
               type="button"
-              onClick={toggleRecording}
+              role="radio"
+              aria-checked={lang === l}
+              onClick={() => setLang(l)}
               className={cn(
-                "flex h-28 flex-col items-center justify-center rounded-xl border-2 text-lg font-semibold",
-                recording ? "animate-pulse border-red-600 bg-red-600 text-white" : "hover:bg-muted",
-                font,
+                "rounded-md py-2 text-sm transition-colors",
+                lang === l ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                scriptFont(l),
               )}
             >
-              <span className="text-3xl">🎤</span>
-              {recording ? t.stop : t.speak}
+              {l === "si" ? "සිංහල" : l === "ta" ? "தமிழ்" : "English"}
             </button>
-            <label
+          ))}
+        </div>
+
+        <h1 className={cn("text-[28px] font-bold leading-tight tracking-tight", font)}>{t.title}</h1>
+        <p className={cn("mt-2 mb-7 text-[15px] leading-relaxed text-muted-foreground", font)}>{t.intro}</p>
+
+        {result ? (
+          <div className="rounded-lg border bg-card p-5">
+            <div className="mb-4 flex size-10 items-center justify-center rounded-full bg-[#e3f1ef] text-[#2b6560]">
+              <Check className="size-5" aria-hidden />
+            </div>
+            <p className={cn("text-sm text-muted-foreground", font)}>{t.sent}</p>
+            <p className="mt-1 text-4xl font-bold tracking-wider tabular-nums">{result.id.toUpperCase()}</p>
+            {result.ai_status === "done" && (result.summary_local || result.summary_en) ? (
+              <div className="mt-5">
+                <p className={cn("mb-1 text-sm font-semibold", font)}>{t.understood}</p>
+                <p className={cn("border-l-2 border-primary/40 pl-3 text-sm leading-relaxed", scriptFont(result.language))}>
+                  {result.summary_local || result.summary_en}
+                </p>
+              </div>
+            ) : (
+              <p className={cn("mt-5 flex items-center gap-2 text-sm text-muted-foreground", font)}>
+                {result.ai_status !== "failed" && <span className="reading-dot size-1.5 shrink-0 rounded-full bg-primary" />}
+                {t.reading}
+              </p>
+            )}
+            <Button variant="outline" className={cn("mt-6 h-11 w-full", font)} onClick={reset}>
+              {t.again}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={toggleRecording}
+                aria-pressed={recording}
+                className={cn(
+                  "flex h-32 flex-col items-center justify-center gap-2 rounded-xl border-2 text-base font-semibold transition-colors",
+                  recording
+                    ? "border-[#d42a1f] bg-[#d42a1f] text-white"
+                    : "border-border bg-card hover:border-primary hover:text-primary",
+                  font,
+                )}
+              >
+                {recording ? <Square className="size-7 fill-current" aria-hidden /> : <Mic className="size-8" aria-hidden />}
+                {recording ? t.stop : t.speak}
+              </button>
+              <label
+                className={cn(
+                  "flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-border bg-card text-base font-semibold transition-colors hover:border-primary hover:text-primary focus-within:border-primary",
+                  font,
+                )}
+              >
+                <Camera className="size-8" aria-hidden />
+                {t.photo}
+                <input
+                  type="file"
+                  accept="image/*,audio/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    if (f) {
+                      setFile(f)
+                      setFileName(f.name)
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
+            {file && (
+              <p className={cn("flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-primary", font)}>
+                <Check className="size-4 shrink-0" aria-hidden />
+                {fileName.startsWith("voice.") ? t.recorded : fileName}
+              </p>
+            )}
+
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={t.type}
+              rows={4}
               className={cn(
-                "flex h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 text-lg font-semibold hover:bg-muted",
+                "w-full resize-none rounded-xl border-2 border-border bg-card p-3.5 text-base leading-relaxed placeholder:text-muted-foreground focus:border-primary focus:outline-none",
                 font,
               )}
-            >
-              <span className="text-3xl">📷</span>
-              {t.photo}
+            />
+
+            <label className={cn("flex cursor-pointer items-center gap-2.5 text-sm", font)}>
               <input
-                type="file"
-                accept="image/*,audio/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) {
-                    setFile(f)
-                    setFileName(f.name)
-                  }
-                }}
+                type="checkbox"
+                checked={shareLocation}
+                onChange={(e) => setShareLocation(e.target.checked)}
+                className="size-4 accent-[#1c5d8c]"
               />
+              <MapPin className="size-4 text-muted-foreground" aria-hidden />
+              {t.location}
             </label>
+
+            {error && (
+              <p role="alert" className="rounded-md bg-[#fbe7e5] px-3 py-2 text-sm text-[#a3170e]">
+                {error}
+              </p>
+            )}
+
+            <Button className={cn("mt-auto h-13 w-full text-base font-semibold", font)} disabled={!canSend} onClick={send}>
+              {busy ? t.sending : t.send}
+            </Button>
           </div>
-
-          {file && (
-            <p className={cn("rounded-md bg-muted px-3 py-2 text-sm", font)}>
-              {fileName.startsWith("voice.") ? `✓ ${t.recorded}` : `✓ ${fileName}`}
-            </p>
-          )}
-
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={t.type}
-            rows={4}
-            className={cn("w-full rounded-lg border bg-background p-3 text-base", font)}
-          />
-
-          <label className={cn("flex items-center gap-2 text-sm", font)}>
-            <input type="checkbox" checked={shareLocation} onChange={(e) => setShareLocation(e.target.checked)} />
-            {t.location}
-          </label>
-
-          {error && <p className="rounded-md bg-red-100 px-3 py-2 text-sm text-red-900">{error}</p>}
-
-          <Button
-            className={cn("h-12 w-full text-lg", font)}
-            disabled={busy || recording || (!text.trim() && !file)}
-            onClick={send}
-          >
-            {busy ? t.sending : t.send}
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

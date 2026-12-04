@@ -12,3 +12,4 @@ python-telegram-bot
 numpy
 pandas
 scikit-learn
+requests

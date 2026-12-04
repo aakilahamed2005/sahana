@@ -25,8 +25,27 @@ GEMINI_FALLBACK_MODELS = [
 ]
 
 GOOGLE_CLOUD_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
-# "firestore" saves cases in Firestore; "memory" keeps them in RAM (no cloud setup needed).
-STORE = os.getenv("STORE", "memory").lower()
+
+# Locate: turns the place in a message into map coordinates (Places API (New), then Geocoding API).
+# Use a server key restricted to those two APIs. Leave empty to skip locating.
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+# Location check thresholds (km between the sender's GPS and the place in the message)
+LOCATION_MATCH_KM = float(os.getenv("LOCATION_MATCH_KM", "3"))
+LOCATION_NEARBY_KM = float(os.getenv("LOCATION_NEARBY_KM", "15"))
+# Where cases are kept:
+#   "file"      a JSON file in backend/data/ (default; survives restarts, no cloud setup)
+#   "firestore" Google Firestore (needs `gcloud auth application-default login`)
+#   "memory"    RAM only (lost on restart)
+STORE = os.getenv("STORE", "file").lower()
+
+# Saved voice notes and photos, and the file store, live here.
+DATA_DIR = Path(os.getenv("DATA_DIR", str(Path(__file__).resolve().parent / "data")))
+MEDIA_DIR = DATA_DIR / "media"
+
+# The AI queue
+QUEUE_WORKERS = int(os.getenv("QUEUE_WORKERS", "2"))           # messages read at the same time
+QUEUE_MAX_ATTEMPTS = int(os.getenv("QUEUE_MAX_ATTEMPTS", "5"))  # then a person reads it
+QUEUE_RETRY_SECONDS = int(os.getenv("QUEUE_RETRY_SECONDS", "20"))  # first wait; doubles each time
 
 # Frontend addresses allowed to call the API.
 CORS_ORIGINS = [

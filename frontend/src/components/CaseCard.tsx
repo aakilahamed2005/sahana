@@ -1,5 +1,5 @@
 import type { Case } from "@/lib/types"
-import { LANGUAGE, PRIORITY, timeAgo } from "@/lib/labels"
+import { PRIORITY, isReading, languageName, timeAgo } from "@/lib/labels"
 import { cn } from "@/lib/utils"
 import { Chip, PriorityBadge } from "./PriorityBadge"
 
@@ -9,34 +9,60 @@ interface Props {
   onSelect: (id: string) => void
 }
 
+/** One row of the queue: a coloured priority edge, the summary, and why it ranks where it does. */
 export function CaseCard({ c, selected, onSelect }: Props) {
+  const reading = isReading(c)
+  const failed = c.ai_status === "failed"
+  // Until the AI has read it, show what the sender actually wrote.
+  const headline = c.summary_en || c.raw_text || (c.media_urls.length ? "Voice note or photo, not read yet" : "No text")
   return (
     <button
       type="button"
       onClick={() => onSelect(c.id)}
+      aria-current={selected ? "true" : undefined}
       className={cn(
-        "w-full rounded-lg border border-l-4 bg-card p-3 text-left transition-colors hover:bg-muted/60",
-        selected && "ring-2 ring-foreground/70",
+        "relative block w-full border-b px-4 py-3 text-left transition-colors",
+        selected ? "bg-accent" : "bg-card hover:bg-secondary/60",
       )}
-      style={{ borderLeftColor: PRIORITY[c.priority].hex }}
     >
-      <div className="mb-1 flex items-center gap-2">
-        <PriorityBadge priority={c.priority} />
-        <span className="text-xs text-muted-foreground">{LANGUAGE[c.language]}</span>
-        <span className="ml-auto text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-1"
+        style={{ backgroundColor: reading ? "#8c9aa5" : PRIORITY[c.priority].hex }}
+      />
+      <div className="mb-1.5 flex items-center gap-2">
+        {reading ? (
+          <span className="inline-flex items-center gap-1.5 rounded bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
+            <span className="reading-dot size-1.5 rounded-full bg-primary" />
+            {c.ai_status === "processing" ? "AI is reading" : "Waiting for AI"}
+          </span>
+        ) : (
+          <PriorityBadge priority={c.priority} />
+        )}
+        {!reading && <span className="text-xs text-muted-foreground">{languageName(c.language)}</span>}
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground">{timeAgo(c.created_at)}</span>
       </div>
 
-      <p className="text-sm leading-snug">{c.summary_en || "(no summary)"}</p>
+      <p className={cn("line-clamp-3 text-sm leading-snug", reading ? "text-muted-foreground" : "text-foreground")}>
+        {headline}
+      </p>
 
-      <div className="mt-2 flex flex-wrap gap-1">
-        {c.reasons.map((r) => (
-          <Chip key={r}>{r}</Chip>
-        ))}
-        {c.merged_count > 1 && <Chip tone="info">{c.merged_count} reports merged</Chip>}
-        {c.lat === null && <Chip tone="warn">No location</Chip>}
-        {c.needs_review && <Chip tone="warn">Needs review</Chip>}
-        {c.status !== "open" && <Chip>{c.status === "assigned" ? `Assigned: ${c.assigned_team ?? ""}` : "Resolved"}</Chip>}
-      </div>
+      {!reading && (c.reasons.length > 0 || c.merged_count > 1 || c.lat === null || c.needs_review || c.status !== "open") && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {!failed &&
+            c.reasons.map((r) => (
+              <Chip key={r}>{r}</Chip>
+            ))}
+          {failed && <Chip tone="flag">AI couldn't read it</Chip>}
+          {c.merged_count > 1 && <Chip tone="info">{c.merged_count} reports merged</Chip>}
+          {c.lat === null && <Chip tone="flag">No location</Chip>}
+          {c.location_check === "differs" && <Chip tone="flag">Location differs</Chip>}
+          {c.location_check === "abroad" && <Chip tone="flag">Sent from abroad</Chip>}
+          {c.needs_review && !failed && <Chip tone="flag">Needs review</Chip>}
+          {c.status === "assigned" && <Chip tone="info">{c.assigned_team}</Chip>}
+          {c.status === "resolved" && <Chip>Resolved</Chip>}
+        </div>
+      )}
     </button>
   )
 }

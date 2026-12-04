@@ -28,3 +28,6 @@ tmp/
 Thumbs.db
 .vscode/
 .idea/
+
+# Saved cases, voice notes and photos (real people's data: never commit)
+backend/data/
