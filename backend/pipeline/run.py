@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
+from pipeline.audio import to_supported_audio
 from pipeline.schema import Case
 from pipeline.understand import understand
 from store.firestore import store
@@ -30,6 +31,9 @@ def process_message(
     lat: Optional[float] = None,
     lng: Optional[float] = None,
 ) -> Case:
+    if media and mime_type:
+        media, mime_type = to_supported_audio(media, mime_type)
+
     extraction = understand(text=text, media=media, mime_type=mime_type)
 
     case = Case(

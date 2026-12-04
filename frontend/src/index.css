@@ -128,3 +128,12 @@
     @apply font-sans;
     }
 }
+/* Sinhala and Tamil script fonts (loaded in index.html): use class font-sinhala / font-tamil */
+@theme {
+    --font-sinhala: "Noto Sans Sinhala", "Geist Variable", sans-serif;
+    --font-tamil: "Noto Sans Tamil", "Geist Variable", sans-serif;
+}
+
+.leaflet-container {
+    font-family: inherit;
+}

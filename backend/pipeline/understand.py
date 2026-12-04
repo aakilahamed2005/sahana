@@ -18,9 +18,10 @@ EXTENSION_MIME = {
     ".opus": "audio/ogg",   # WhatsApp / Telegram voice notes are Ogg Opus
     ".mp3": "audio/mp3",
     ".wav": "audio/wav",
-    ".m4a": "audio/aac",
+    ".m4a": "audio/mp4",    # converted to WAV before sending (pipeline/audio.py)
+    ".mp4": "audio/mp4",
     ".aac": "audio/aac",
-    ".webm": "audio/webm",  # browser microphone recordings
+    ".webm": "audio/webm",  # browser microphone recordings, converted to WAV
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
