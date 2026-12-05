@@ -24,7 +24,7 @@ export function Chip({ children, tone = "reason" }: { children: ReactNode; tone?
       className={cn(
         "inline-flex items-center rounded px-1.5 py-0.5 text-xs",
         tone === "reason" && "bg-secondary text-foreground",
-        tone === "flag" && "bg-[#faf2d6] text-[#7d5e00]",
+        tone === "flag" && "bg-[#fef3dc] text-[#7a4d00]",
         tone === "info" && "bg-accent text-primary",
       )}
     >

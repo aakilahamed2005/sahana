@@ -6,7 +6,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Public Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, sans-serif;
+    --font-sans: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,40 +48,41 @@
 }
 
 :root {
-    /* Sahana palette: cool ground, slate ink, monsoon blue for actions.
-       Priority colours (see src/lib/labels.ts) are the only strong colours. */
-    --background: #f3f6f7;
-    --foreground: #142230;
+    /* Sahana "Rescue navy" palette.
+       Navy: structure (navbar, sidebar). Blue: everyday actions. Red: emergencies ONLY
+       (Request help, call 117, critical). Amber/orange/green: flood and priority status. */
+    --background: #f4f6f9;
+    --foreground: #101828;
     --card: #ffffff;
-    --card-foreground: #142230;
+    --card-foreground: #101828;
     --popover: #ffffff;
-    --popover-foreground: #142230;
-    --primary: #1c5d8c;
+    --popover-foreground: #101828;
+    --primary: #1f5fad;
     --primary-foreground: #ffffff;
-    --secondary: #e8eef1;
-    --secondary-foreground: #142230;
-    --muted: #e8eef1;
-    --muted-foreground: #5d6d7a;
-    --accent: #e3edf4;
-    --accent-foreground: #142230;
-    --destructive: #d42a1f;
-    --border: #d9e1e6;
-    --input: #c9d4db;
-    --ring: #1c5d8c;
-    --chart-1: #1c5d8c;
-    --chart-2: #d42a1f;
-    --chart-3: #e2680f;
-    --chart-4: #c99700;
-    --chart-5: #8c9aa5;
-    --radius: 0.5rem;
+    --secondary: #eef1f5;
+    --secondary-foreground: #101828;
+    --muted: #eef1f5;
+    --muted-foreground: #475467;
+    --accent: #e8f0fa;
+    --accent-foreground: #17488a;
+    --destructive: #d92d20;
+    --border: #e4e7ec;
+    --input: #d0d5dd;
+    --ring: #1f5fad;
+    --chart-1: #1f5fad;
+    --chart-2: #d92d20;
+    --chart-3: #ea6a12;
+    --chart-4: #f5a524;
+    --chart-5: #12805c;
+    --radius: 0.75rem;
     --sidebar: #ffffff;
-    --sidebar-foreground: #142230;
-    --sidebar-primary: #1c5d8c;
+    --sidebar-foreground: #101828;
+    --sidebar-primary: #0e2a47;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e3edf4;
-    --sidebar-accent-foreground: #142230;
-    --sidebar-border: #d9e1e6;
-    --sidebar-ring: #1c5d8c;
+    --sidebar-accent: #e8f0fa;
+    --sidebar-accent-foreground: #17488a;
+    --sidebar-border: #e4e7ec;
+    --sidebar-ring: #1f5fad;
 }
 
 .dark {
@@ -129,15 +130,30 @@
     @apply font-sans;
     }
 }
-/* Sinhala and Tamil script fonts (loaded in index.html): class font-sinhala / font-tamil */
+/* Brand colours as Tailwind classes: bg-navy, text-emergency, bg-alert, ... */
 @theme {
-    --font-sinhala: "Noto Sans Sinhala", "Public Sans", sans-serif;
-    --font-tamil: "Noto Sans Tamil", "Public Sans", sans-serif;
+    --color-navy: #0e2a47;
+    --color-navy-700: #163a5f;
+    --color-action-dark: #17488a;
+    --color-emergency: #d92d20;
+    --color-emergency-dark: #b42318;
+    --color-emergency-tint: #fdeceb;
+    --color-emergency-text: #a8180e;
+    --color-minor: #ea6a12;
+    --color-minor-tint: #fdeee3;
+    --color-minor-text: #97440a;
+    --color-alert: #f5a524;
+    --color-alert-tint: #fef3dc;
+    --color-alert-text: #7a4d00;
+    --color-safe: #12805c;
+    --color-safe-tint: #e2f3ec;
+    --color-safe-text: #0c6447;
+    --font-sinhala: "Noto Sans Sinhala", "Inter", sans-serif;
+    --font-tamil: "Noto Sans Tamil", "Inter", sans-serif;
 }
 
 @layer base {
     body {
-        font-feature-settings: "tnum" 0;
         -webkit-font-smoothing: antialiased;
     }
     :focus-visible {
@@ -146,10 +162,27 @@
     }
 }
 
-/* Map: greyscale base so the priority pins are the only colour on it */
+/* Landing hero: the picture scrolls slower than the page (parallax).
+   Replace public/hero-flood.svg with a real photo (e.g. hero-flood.jpg) and update the url. */
+.hero-parallax {
+    background: #0e2a47 url("/hero-flood.svg") center / cover no-repeat fixed;
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+    /* Phones ignore "fixed" backgrounds; reduced motion turns parallax off */
+    .hero-parallax { background-attachment: scroll; }
+}
+
+/* Floating glass navbar */
+.glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Map */
 .leaflet-container {
     font-family: inherit;
-    background: #e9eef1;
+    background: #e9eef3;
 }
 .map-muted .leaflet-tile-pane {
     filter: grayscale(1) contrast(0.92) brightness(1.06);
@@ -166,7 +199,8 @@
     0% { transform: scale(1); opacity: 0.55; }
     100% { transform: scale(2.6); opacity: 0; }
 }
-/* A message the AI is still reading: a quiet blink, nothing more */
+
+/* A message the AI is still reading */
 .reading-dot {
     animation: reading 1.2s ease-in-out infinite;
 }

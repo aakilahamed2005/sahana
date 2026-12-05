@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Case } from "@/lib/types"
-import { assignCase, fetchCases, retryCase } from "@/lib/api"
+import { assignCase, fetchCases, resolveCase, retryCase } from "@/lib/api"
 import { PRIORITY, byUrgency, isReading } from "@/lib/labels"
 import { SAMPLE_CASES } from "@/lib/sampleCases"
 import { CaseCard } from "@/components/CaseCard"
@@ -49,6 +49,14 @@ export default function CommandPage() {
     upsert(await assignCase(id, team))
   }
 
+  async function onResolve(id: string) {
+    if (offline) {
+      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, status: "resolved" } : c)))
+      return
+    }
+    upsert(await resolveCase(id))
+  }
+
   async function onRetry(id: string) {
     if (offline) return
     upsert(await retryCase(id))
@@ -90,7 +98,7 @@ export default function CommandPage() {
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[360px_1fr_400px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_340px] 2xl:grid-cols-[360px_minmax(0,1fr)_400px]">
         {/* Left: queue */}
         <aside className="flex min-h-0 flex-col border-r bg-card">
           <div className="flex border-b px-2" role="tablist" aria-label="Case lanes">
@@ -114,7 +122,7 @@ export default function CommandPage() {
 
         {/* Right: detail */}
         <aside className="min-h-0 overflow-y-auto border-l bg-card">
-          <CaseDetail c={selected} onAssign={onAssign} onRetry={onRetry} />
+          <CaseDetail c={selected} onAssign={onAssign} onRetry={onRetry} onResolve={onResolve} />
         </aside>
       </div>
     </div>

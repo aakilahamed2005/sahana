@@ -60,16 +60,28 @@ def understand(
     text: Optional[str] = None,
     media: Optional[bytes] = None,
     mime_type: Optional[str] = None,
+    attachments: Optional[list[tuple[bytes, str]]] = None,
+    form_details: Optional[str] = None,
 ) -> CaseExtraction:
-    """Send one message (any mix of text, audio, image) to Gemini and get a typed case back."""
-    if not text and not media:
-        raise ValueError("A message needs text, a file, or both")
+    """Send one request to Gemini and get a typed case back.
+
+    text: what the sender wrote. attachments: (bytes, mime) for each voice note or photo
+    (media/mime_type is the single-file form, kept for older callers).
+    form_details: answers from the help form, which Gemini should treat as stated facts.
+    """
+    files = list(attachments or [])
+    if media:
+        files.append((media, mime_type or "application/octet-stream"))
+    if not text and not files and not form_details:
+        raise ValueError("A request needs text, a file, or form answers")
 
     parts: list = []
-    if media:
-        parts.append(types.Part.from_bytes(data=media, mime_type=mime_type or "application/octet-stream"))
+    for data, mime in files:
+        parts.append(types.Part.from_bytes(data=data, mime_type=mime))
     if text:
         parts.append(f"Message text:\n{text}")
+    if form_details:
+        parts.append(f"Answers the sender gave on the help form (treat these as stated facts):\n{form_details}")
     parts.append(_prompt())
 
     response = generate_with_retry(

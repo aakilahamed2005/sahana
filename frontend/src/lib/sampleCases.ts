@@ -12,9 +12,21 @@ function sample(c: Partial<Case> & Pick<Case, "id" | "summary_en" | "priority">)
     updated_at: minutesAgo(10),
     raw_text: c.transcript_original ?? null,
     media_urls: [],
-    media_mime: null,
+    media_mimes: [],
     sender_lat: null,
     sender_lng: null,
+    reporter_name: "Sample sender",
+    reporter_phone: "+94770000000",
+    for_someone_else: false,
+    contact_name: null,
+    contact_phone: null,
+    address_text: null,
+    district: null,
+    form_people_count: null,
+    form_vulnerable: [],
+    form_needs: [],
+    form_water_level: null,
+    consent_to_share: true,
     ai_status: "done",
     attempts: 1,
     ai_error: null,
@@ -57,6 +69,7 @@ function sample(c: Partial<Case> & Pick<Case, "id" | "summary_en" | "priority">)
 export const SAMPLE_CASES: Case[] = [
   sample({
     id: "demo-01",
+    district: "Colombo",
     location_check: "match",
     location_distance_km: 0.4,
     location_source: "gps",
@@ -81,6 +94,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-02",
+    district: "Colombo",
     language: "ta",
     transcript_original: "அப்பாவுக்கு டயாலிசிஸ் தேவை, மருத்துவமனைக்கு போக வழி இல்லை. கொலன்னாவ.",
     summary_en: "Father needs dialysis and has no way to reach hospital, Kolonnawa.",
@@ -99,6 +113,10 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-03",
+    district: "Gampaha",
+    for_someone_else: true,
+    reporter_name: "Sample son in Kandy",
+    contact_name: "Sample mother",
     location_check: "differs",
     location_distance_km: 87.1,
     location_source: "message",
@@ -125,6 +143,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-04",
+    district: "Colombo",
     language: "mixed",
     transcript_original: "aney help karanna, gedara wathura pirila, api 6 denek innawa, seeya asaneepen. Kaduwela bus stand langa",
     summary_en: "House flooded near Kaduwela bus stand; 6 people, grandfather is unwell.",
@@ -144,6 +163,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-05",
+    district: "Badulla",
     location_check: "message_only",
     location_source: "message",
     located_name: "Badulla",
@@ -182,6 +202,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-07",
+    district: "Puttalam",
     language: "ta",
     transcript_original: "எங்கள் வீட்டில் தண்ணீர் உயர்ந்து கொண்டிருக்கிறது. மூன்று பேர் இருக்கிறோம், ஒருவர் கர்ப்பிணி. புத்தளம் பள்ளிவாசல் அருகில்.",
     summary_en: "Water rising in home near Puttalam mosque; 3 people, one pregnant.",
@@ -201,6 +222,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-09",
+    district: "Colombo",
     ai_status: "waiting",
     attempts: 0,
     language: null,
@@ -212,6 +234,7 @@ export const SAMPLE_CASES: Case[] = [
   }),
   sample({
     id: "demo-08",
+    district: "Colombo",
     language: "en",
     transcript_original: "We need some bread. Colombo 15.",
     summary_en: "Food request, Colombo 15.",

@@ -28,7 +28,7 @@ export function CaseCard({ c, selected, onSelect }: Props) {
       <span
         aria-hidden
         className="absolute inset-y-0 left-0 w-1"
-        style={{ backgroundColor: reading ? "#8c9aa5" : PRIORITY[c.priority].hex }}
+        style={{ backgroundColor: reading ? "#98a2b3" : PRIORITY[c.priority].hex }}
       />
       <div className="mb-1.5 flex items-center gap-2">
         {reading ? (
@@ -39,6 +39,7 @@ export function CaseCard({ c, selected, onSelect }: Props) {
         ) : (
           <PriorityBadge priority={c.priority} />
         )}
+        {c.district && <span className="text-xs text-muted-foreground">{c.district}</span>}
         {!reading && <span className="text-xs text-muted-foreground">{languageName(c.language)}</span>}
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">{timeAgo(c.created_at)}</span>
       </div>

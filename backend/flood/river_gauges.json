@@ -1,0 +1,869 @@
+{
+ "about": "River gauging stations of the Irrigation Department (Hydrology and Disaster Management Division). Thresholds and readings are from published reports; add newer readings through POST /api/flood/readings.",
+ "stations": [
+  {
+   "id": "nagalagam-street",
+   "basin": "Kelani Ganga",
+   "river": "Kelani Ganga",
+   "station": "Nagalagam Street",
+   "unit": "ft",
+   "alert": 4.0,
+   "minor": 5.0,
+   "major": 7.0
+  },
+  {
+   "id": "hanwella",
+   "basin": "Kelani Ganga",
+   "river": "Kelani Ganga",
+   "station": "Hanwella",
+   "unit": "m",
+   "alert": 7.0,
+   "minor": 8.0,
+   "major": 10.0
+  },
+  {
+   "id": "glencourse",
+   "basin": "Kelani Ganga",
+   "river": "Kelani Ganga",
+   "station": "Glencourse",
+   "unit": "m",
+   "alert": 15.0,
+   "minor": 16.5,
+   "major": 19.0
+  },
+  {
+   "id": "kithulgala",
+   "basin": "Kelani Ganga",
+   "river": "Kelani Ganga",
+   "station": "Kithulgala",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 4.0,
+   "major": 6.0
+  },
+  {
+   "id": "holombuwa",
+   "basin": "Kelani Ganga",
+   "river": "Gurugoda Oya",
+   "station": "Holombuwa",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 3.4,
+   "major": 5.0
+  },
+  {
+   "id": "deraniyagala",
+   "basin": "Kelani Ganga",
+   "river": "Seethawaka Ganga",
+   "station": "Deraniyagala",
+   "unit": "m",
+   "alert": 4.8,
+   "minor": 5.8,
+   "major": 6.4
+  },
+  {
+   "id": "norwood",
+   "basin": "Kelani Ganga",
+   "river": "Kehelgamu Oya",
+   "station": "Norwood",
+   "unit": "m",
+   "alert": 1.5,
+   "minor": 3.0,
+   "major": 4.5
+  },
+  {
+   "id": "putupaula",
+   "basin": "Kalu Ganga",
+   "river": "Kalu Ganga",
+   "station": "Putupaula",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 4.0,
+   "major": 5.0
+  },
+  {
+   "id": "ellagawa",
+   "basin": "Kalu Ganga",
+   "river": "Kalu Ganga",
+   "station": "Ellagawa",
+   "unit": "m",
+   "alert": 10.0,
+   "minor": 10.7,
+   "major": 12.2
+  },
+  {
+   "id": "rathnapura",
+   "basin": "Kalu Ganga",
+   "river": "Kalu Ganga",
+   "station": "Rathnapura",
+   "unit": "m",
+   "alert": 5.2,
+   "minor": 7.5,
+   "major": 9.5
+  },
+  {
+   "id": "magura",
+   "basin": "Kalu Ganga",
+   "river": "Maguru Ganga",
+   "station": "Magura",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 6.0,
+   "major": 7.5
+  },
+  {
+   "id": "kalawellawa-millakanda",
+   "basin": "Kalu Ganga",
+   "river": "Kuda Ganga",
+   "station": "Kalawellawa (Millakanda)",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.5,
+   "major": 8.0
+  },
+  {
+   "id": "baddegama",
+   "basin": "Gin Ganga",
+   "river": "Gin Ganga",
+   "station": "Baddegama",
+   "unit": "m",
+   "alert": 3.5,
+   "minor": 4.0,
+   "major": 5.0
+  },
+  {
+   "id": "thawalama",
+   "basin": "Gin Ganga",
+   "river": "Gin Ganga",
+   "station": "Thawalama",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 6.0,
+   "major": 7.5
+  },
+  {
+   "id": "thalgahagoda",
+   "basin": "Nilwala Ganga",
+   "river": "Nilwala Ganga",
+   "station": "Thalgahagoda",
+   "unit": "m",
+   "alert": 1.4,
+   "minor": 1.7,
+   "major": 2.8
+  },
+  {
+   "id": "panadugama",
+   "basin": "Nilwala Ganga",
+   "river": "Nilwala Ganga",
+   "station": "Panadugama",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.0,
+   "major": 7.5
+  },
+  {
+   "id": "pitabeddara",
+   "basin": "Nilwala Ganga",
+   "river": "Nilwala Ganga",
+   "station": "Pitabeddara",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 5.0,
+   "major": 6.5
+  },
+  {
+   "id": "urawa",
+   "basin": "Nilwala Ganga",
+   "river": "Urubokka Ganga",
+   "station": "Urawa",
+   "unit": "m",
+   "alert": 2.5,
+   "minor": 4.0,
+   "major": 6.0
+  },
+  {
+   "id": "moraketiya",
+   "basin": "Walawe Ganga",
+   "river": "Walawe Ganga",
+   "station": "Moraketiya",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 5.0,
+   "major": 7.0
+  },
+  {
+   "id": "thanamalwila",
+   "basin": "Kirindi Oya",
+   "river": "Kirindi Oya",
+   "station": "Thanamalwila",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 5.0,
+   "major": 5.5
+  },
+  {
+   "id": "wellawaya",
+   "basin": "Kirindi Oya",
+   "river": "Kirindi Oya",
+   "station": "Wellawaya",
+   "unit": "m",
+   "alert": 4.4,
+   "minor": 5.4,
+   "major": 5.9
+  },
+  {
+   "id": "kuda-oya",
+   "basin": "Kirindi Oya",
+   "river": "Kuda Oya",
+   "station": "Kuda Oya",
+   "unit": "m",
+   "alert": 6.9,
+   "minor": 8.4,
+   "major": 8.8
+  },
+  {
+   "id": "katharagama",
+   "basin": "Menik Ganga",
+   "river": "Menik Ganga",
+   "station": "Katharagama",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 4.6,
+   "major": 6.5
+  },
+  {
+   "id": "nakkala",
+   "basin": "Kumbukkan Oya",
+   "river": "Kumbukkan Oya",
+   "station": "Nakkala",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.0,
+   "major": 7.5
+  },
+  {
+   "id": "siyambalanduwa",
+   "basin": "Heda Oya",
+   "river": "Heda Oya",
+   "station": "Siyambalanduwa",
+   "unit": "m",
+   "alert": 4.5,
+   "minor": 6.0,
+   "major": 7.0
+  },
+  {
+   "id": "padiyathalawa",
+   "basin": "Maduru Oya",
+   "river": "Maduru Oya",
+   "station": "Padiyathalawa",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 4.5,
+   "major": 6.0
+  },
+  {
+   "id": "manampitiya",
+   "basin": "Mahaweli Ganga",
+   "river": "Mahaweli Ganga",
+   "station": "Manampitiya",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 4.3,
+   "major": 6.0
+  },
+  {
+   "id": "weraganthota",
+   "basin": "Mahaweli Ganga",
+   "river": "Mahaweli Ganga",
+   "station": "Weraganthota",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.0,
+   "major": 8.0
+  },
+  {
+   "id": "peradeniya",
+   "basin": "Mahaweli Ganga",
+   "river": "Mahaweli Ganga",
+   "station": "Peradeniya",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 7.0,
+   "major": 9.0
+  },
+  {
+   "id": "nawalapitiya",
+   "basin": "Mahaweli Ganga",
+   "river": "Mahaweli Ganga",
+   "station": "Nawalapitiya",
+   "unit": "m",
+   "alert": 3.5,
+   "minor": 5.0,
+   "major": 6.0
+  },
+  {
+   "id": "thaldena",
+   "basin": "Mahaweli Ganga",
+   "river": "Badulu Oya",
+   "station": "Thaldena",
+   "unit": "m",
+   "alert": 3.0,
+   "minor": 4.0,
+   "major": 5.0
+  },
+  {
+   "id": "horowpothana",
+   "basin": "Yan Oya",
+   "river": "Yan Oya",
+   "station": "Horowpothana",
+   "unit": "m",
+   "alert": 6.0,
+   "minor": 7.5,
+   "major": 10.5
+  },
+  {
+   "id": "yaka-wewa",
+   "basin": "Maa Oya",
+   "river": "Mukunu Oya",
+   "station": "Yaka Wewa",
+   "unit": "m",
+   "alert": 4.0,
+   "minor": 5.0,
+   "major": 6.0
+  },
+  {
+   "id": "thanthirimale",
+   "basin": "Malwathu Oya",
+   "river": "Malwathu Oya",
+   "station": "Thanthirimale",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.8,
+   "major": 7.8
+  },
+  {
+   "id": "galgamuwa",
+   "basin": "Mee Oya",
+   "river": "Mee Oya",
+   "station": "Galgamuwa",
+   "unit": "m",
+   "alert": 4.84,
+   "minor": 5.94,
+   "major": 8.0
+  },
+  {
+   "id": "moragaswewa",
+   "basin": "Deduru Oya",
+   "river": "Deduru Oya",
+   "station": "Moragaswewa",
+   "unit": "m",
+   "alert": 4.75,
+   "minor": 6.0,
+   "major": 7.0
+  },
+  {
+   "id": "badalgama",
+   "basin": "Maha Oya",
+   "river": "Maha Oya",
+   "station": "Badalgama",
+   "unit": "m",
+   "alert": 5.0,
+   "minor": 6.2,
+   "major": 9.6
+  },
+  {
+   "id": "giriulla",
+   "basin": "Maha Oya",
+   "river": "Maha Oya",
+   "station": "Giriulla",
+   "unit": "m",
+   "alert": 5.5,
+   "minor": 6.5,
+   "major": 7.5
+  },
+  {
+   "id": "dunamale",
+   "basin": "Attanagalu Oya",
+   "river": "Attanagalu Oya",
+   "station": "Dunamale",
+   "unit": "m",
+   "alert": 3.3,
+   "minor": 4.4,
+   "major": 5.5
+  }
+ ],
+ "readings": [
+  {
+   "station_id": "badalgama",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 9.11,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "badalgama",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 8.8,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "baddegama",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 2.63,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "baddegama",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 2.59,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "deraniyagala",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.66,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "deraniyagala",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.66,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "dunamale",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 5.24,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "dunamale",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 5.19,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "ellagawa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 11.94,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "ellagawa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 11.93,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "glencourse",
+   "time": "2025-11-28T21:30:00+05:30",
+   "level": 21.83,
+   "source": "Newswire, 28 Nov 2025 (Irrigation Department 9.30 pm report)",
+   "source_url": "https://www.newswire.lk/907e"
+  },
+  {
+   "station_id": "glencourse",
+   "time": "2025-11-29T18:00:00+05:30",
+   "level": 20.36,
+   "source": "Newswire, 29 Nov 2025 (Irrigation Department 6.30 pm report)",
+   "source_url": "https://www.newswire.lk/2025/11/29/latest-data-on-multiple-river-basins-released/"
+  },
+  {
+   "station_id": "glencourse",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 17.66,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "glencourse",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 17.47,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "hanwella",
+   "time": "2025-11-29T18:00:00+05:30",
+   "level": 10.57,
+   "source": "Newswire, 29 Nov 2025 (Irrigation Department 6.30 pm report)",
+   "source_url": "https://www.newswire.lk/2025/11/29/latest-data-on-multiple-river-basins-released/"
+  },
+  {
+   "station_id": "hanwella",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 10.77,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "hanwella",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 10.75,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "hanwella",
+   "time": "2025-12-01T07:30:00+05:30",
+   "level": 9.78,
+   "source": "Ada Derana, 1 Dec 2025",
+   "source_url": "https://www.adaderana.lk/news.php?nid=115404"
+  },
+  {
+   "station_id": "holombuwa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.98,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "holombuwa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.98,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "horowpothana",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 7.57,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "horowpothana",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 7.56,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kalawellawa-millakanda",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 7.92,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kalawellawa-millakanda",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 7.9,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "katharagama",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.25,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "katharagama",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.19,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kithulgala",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 2.52,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kithulgala",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 2.48,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kuda-oya",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 2.08,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "kuda-oya",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 2.06,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "magura",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 3.55,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "magura",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 3.46,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "moraketiya",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.8,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "moraketiya",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.8,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "nagalagam-street",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 7.4,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "nagalagam-street",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 7.45,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "nagalagam-street",
+   "time": "2025-12-01T07:30:00+05:30",
+   "level": 8.35,
+   "source": "Ada Derana, 1 Dec 2025 (highest in recent history)",
+   "source_url": "https://www.adaderana.lk/news.php?nid=115404"
+  },
+  {
+   "station_id": "nakkala",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.88,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "nakkala",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.87,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "norwood",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.44,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "norwood",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.44,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "padiyathalawa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.2,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "padiyathalawa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.2,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "panadugama",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 3.89,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "panadugama",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 3.83,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "pitabeddara",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.3,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "pitabeddara",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.27,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "putupaula",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 4.22,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "putupaula",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 4.25,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "rathnapura",
+   "time": "2025-11-29T18:00:00+05:30",
+   "level": 8.3,
+   "source": "Newswire, 29 Nov 2025 (Irrigation Department 6.30 pm report)",
+   "source_url": "https://www.newswire.lk/2025/11/29/latest-data-on-multiple-river-basins-released/"
+  },
+  {
+   "station_id": "rathnapura",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 7.05,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "rathnapura",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 6.96,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "siyambalanduwa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.4,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "siyambalanduwa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.39,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thalgahagoda",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.3,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thalgahagoda",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.27,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thanamalwila",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.88,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thanamalwila",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.87,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thawalama",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 2.16,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "thawalama",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 2.12,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "urawa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 0.85,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "urawa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 0.85,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "wellawaya",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.3,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "wellawaya",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.29,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "yaka-wewa",
+   "time": "2025-11-30T11:00:00+05:30",
+   "level": 1.65,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  },
+  {
+   "station_id": "yaka-wewa",
+   "time": "2025-11-30T12:00:00+05:30",
+   "level": 1.63,
+   "source": "Irrigation Department water level report, 30 Nov 2025 12:30 PM",
+   "source_url": "https://mfa.gov.lk/en/wp-content/uploads/2025/11/Water-level-Rainfall-2025.11.30-at-12.00-Noon.pdf"
+  }
+ ],
+ "events": [
+  {
+   "id": "ditwah-2025",
+   "name": "Cyclone Ditwah",
+   "start": "2025-11-26",
+   "end": "2025-12-03",
+   "summary": "The most extensive flooding and landslides in two decades, affecting about 2.2 million people in all 25 districts.",
+   "source_url": "https://srilanka.un.org/en/308868-cyclone-ditwah-situation-report-23-january-2026"
+  }
+ ]
+}

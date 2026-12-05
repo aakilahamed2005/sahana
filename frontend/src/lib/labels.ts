@@ -1,12 +1,13 @@
-import type { Case, Hazard, Language, LocationCheck, Need, Vulnerable } from "./types"
+import type { Case, GaugeStatus, Hazard, Language, LocationCheck, Need, Vulnerable } from "./types"
 
 // Priority colours are the only strong colours in the interface.
+// Priority colours. Red is reserved for Critical, matching the "emergencies only" rule.
 export const PRIORITY: Record<Case["priority"], { label: string; hex: string; tint: string; text: string }> = {
-  1: { label: "Critical", hex: "#d42a1f", tint: "#fbe7e5", text: "#a3170e" },
-  2: { label: "High", hex: "#e2680f", tint: "#fcede1", text: "#a84a07" },
-  3: { label: "Medium", hex: "#c99700", tint: "#faf2d6", text: "#7d5e00" },
-  4: { label: "Low", hex: "#3f8a84", tint: "#e3f1ef", text: "#2b6560" },
-  5: { label: "Info", hex: "#8c9aa5", tint: "#eef1f3", text: "#55636e" },
+  1: { label: "Critical", hex: "#d92d20", tint: "#fdeceb", text: "#a8180e" },
+  2: { label: "High", hex: "#ea6a12", tint: "#fdeee3", text: "#97440a" },
+  3: { label: "Medium", hex: "#f5a524", tint: "#fef3dc", text: "#7a4d00" },
+  4: { label: "Low", hex: "#1f5fad", tint: "#e8f0fa", text: "#17488a" },
+  5: { label: "Info", hex: "#98a2b3", tint: "#eef1f5", text: "#475467" },
 }
 
 export const LANGUAGE: Record<Language, string> = {
@@ -91,4 +92,25 @@ export const LOCATION_CHECK: Record<LocationCheck, { title: string; detail: stri
   gps_only: { title: "GPS only", detail: "The message names no place, so the pin is the phone's location.", tone: "info" },
   message_only: { title: "From the message", detail: "No GPS was shared, so the pin is the place the message names.", tone: "info" },
   none: { title: "No location", detail: "No place found in the message and no GPS. Ask the sender where they are.", tone: "warn" },
+}
+
+// ---------- River levels ----------
+
+
+export const GAUGE_STATUS: Record<GaugeStatus, { label: string; hex: string; tint: string; text: string; rank: number }> = {
+  major: { label: "Major flood", hex: "#d92d20", tint: "#fdeceb", text: "#a8180e", rank: 0 },
+  minor: { label: "Minor flood", hex: "#ea6a12", tint: "#fdeee3", text: "#97440a", rank: 1 },
+  alert: { label: "Alert", hex: "#f5a524", tint: "#fef3dc", text: "#7a4d00", rank: 2 },
+  normal: { label: "Normal", hex: "#12805c", tint: "#e2f3ec", text: "#0c6447", rank: 3 },
+  no_reading: { label: "No reading", hex: "#98a2b3", tint: "#eef1f5", text: "#475467", rank: 4 },
+}
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })
 }

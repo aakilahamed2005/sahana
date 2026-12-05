@@ -56,24 +56,38 @@ def create_case(
     media: Optional[bytes] = None,
     mime_type: Optional[str] = None,
     filename: Optional[str] = None,
+    attachments: Optional[list[tuple[bytes, str, Optional[str]]]] = None,
     lat: Optional[float] = None,
     lng: Optional[float] = None,
+    form: Optional[dict] = None,
 ) -> Case:
-    """Save the raw message as a case waiting for the AI. Fast: no network calls."""
+    """Save the request as a case waiting for the AI. Fast: no network calls.
+
+    attachments: (bytes, mime, filename) for each voice note or photo. media/mime_type/filename
+    is the single-file form used by older callers. form: answers from the help form (Case field names).
+    """
     case_id = uuid.uuid4().hex[:12]
     created = now()
-    case = Case(id=case_id, source=source, created_at=created, updated_at=created)
+    # Built through the model so form answers are checked and converted (e.g. "elderly" -> Vulnerable).
+    case = Case(id=case_id, source=source, created_at=created, updated_at=created, **(form or {}))
 
     if text and text.strip():
         case.raw_text = text.strip()
         case.transcript_original = case.raw_text  # shown until the AI fills in the real one
 
+    files = list(attachments or [])
     if media and mime_type:
+        files.append((media, mime_type, filename))
+    if files:
         config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-        name = f"{case_id}{_extension(filename, mime_type)}"
-        (config.MEDIA_DIR / name).write_bytes(media)
-        case.media_urls = [f"/media/{name}"]
-        case.media_mime = mime_type
+    for i, (data, mime, fname) in enumerate(files, start=1):
+        name = f"{case_id}-{i}{_extension(fname, mime)}"
+        (config.MEDIA_DIR / name).write_bytes(data)
+        case.media_urls.append(f"/media/{name}")
+        case.media_mimes.append(mime)
+
+    if case.form_water_level:
+        case.water_depth = case.form_water_level
 
     if valid_gps(lat, lng):
         case.sender_lat, case.sender_lng = lat, lng
@@ -85,13 +99,59 @@ def create_case(
 
 # ---------- Step 2: AI ----------
 
-def _load_media(case: Case) -> tuple[Optional[bytes], Optional[str]]:
-    if not case.media_urls or not case.media_mime:
-        return None, None
-    path = config.MEDIA_DIR / Path(case.media_urls[0]).name
-    if not path.exists():
-        return None, None
-    return to_supported_audio(path.read_bytes(), case.media_mime)
+def _load_media(case: Case) -> list[tuple[bytes, str]]:
+    files: list[tuple[bytes, str]] = []
+    for url, mime in zip(case.media_urls, case.media_mimes):
+        path = config.MEDIA_DIR / Path(url).name
+        if path.exists():
+            files.append(to_supported_audio(path.read_bytes(), mime))
+    return files
+
+
+def _form_details(case: Case) -> Optional[str]:
+    """The form answers as plain lines for Gemini, so its summary and map search use them."""
+    lines = []
+    if case.address_text:
+        lines.append(f"Address or nearest landmark: {case.address_text}")
+    if case.district:
+        lines.append(f"District: {case.district}")
+    if case.form_people_count is not None:
+        lines.append(f"Number of people: {case.form_people_count}")
+    if case.form_vulnerable:
+        lines.append(f"Vulnerable people: {', '.join(v.value for v in case.form_vulnerable)}")
+    if case.form_needs:
+        lines.append(f"Needs: {', '.join(n.value for n in case.form_needs)}")
+    if case.form_water_level:
+        lines.append(f"Water level: {case.form_water_level} deep")
+    if case.for_someone_else:
+        lines.append("The sender is asking for help for someone else (not themselves).")
+    return "\n".join(lines) or None
+
+
+def _apply_form(case: Case) -> None:
+    """What the sender ticked or typed on the form beats what the AI read from free text."""
+    if case.form_people_count is not None:
+        case.people_count = case.form_people_count
+        case.confidence.people_count = 1.0
+    for v in case.form_vulnerable:
+        if v not in case.vulnerable:
+            case.vulnerable.append(v)
+    for n in case.form_needs:
+        if n not in case.needs:
+            case.needs.append(n)
+    if case.form_water_level:
+        case.water_depth = case.form_water_level
+    phone = case.contact_phone or case.reporter_phone
+    if phone:
+        case.callback_number = phone
+    if not case.location_text and case.address_text:
+        case.location_text = case.address_text
+    provided = {
+        "people_count": case.people_count is not None,
+        "callback_number": bool(case.callback_number),
+        "location_text": bool(case.location_text),
+    }
+    case.missing_fields = [f for f in case.missing_fields if not provided.get(f, False)]
 
 
 def process_case(case_id: str) -> Case:
@@ -105,9 +165,10 @@ def process_case(case_id: str) -> Case:
     case.updated_at = now()
     store.save(case)
 
-    media, mime = _load_media(case)
     try:
-        extraction = understand(text=case.raw_text, media=media, mime_type=mime)
+        extraction = understand(
+            text=case.raw_text, attachments=_load_media(case), form_details=_form_details(case)
+        )
     except Exception as e:  # noqa: BLE001
         busy = (isinstance(e, RuntimeError) and "busy" in str(e)) or _is_retryable(e) or isinstance(e, OSError)
         if busy:
@@ -117,6 +178,7 @@ def process_case(case_id: str) -> Case:
     # Fill in what the AI understood, keeping what the sender sent.
     for field in type(extraction).model_fields:
         setattr(case, field, getattr(extraction, field))
+    _apply_form(case)
 
     # Step 2: find the place in the message and check it against the sender's GPS.
     locate(case)

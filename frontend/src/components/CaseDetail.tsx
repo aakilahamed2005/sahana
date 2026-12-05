@@ -34,7 +34,7 @@ function Field({ label, children, missing }: { label: string; children: ReactNod
 
 function Confidence({ label, value }: { label: string; value: number }) {
   const pct = Math.round(value * 100)
-  const color = value >= 0.7 ? "#3f8a84" : value >= 0.4 ? "#c99700" : "#d42a1f"
+  const color = value >= 0.7 ? "#12805c" : value >= 0.4 ? "#f5a524" : "#d92d20"
   return (
     <div className="grid grid-cols-[112px_1fr_40px] items-center gap-3 py-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
@@ -50,9 +50,9 @@ function LocationCheckBox({ c }: { c: Case }) {
   if (!c.location_check) return null
   const check = LOCATION_CHECK[c.location_check]
   const styles = {
-    ok: "bg-[#e3f1ef] text-[#2b6560]",
+    ok: "bg-[#e2f3ec] text-[#0c6447]",
     info: "bg-accent text-primary",
-    warn: "bg-[#faf2d6] text-[#7d5e00]",
+    warn: "bg-[#fef3dc] text-[#7a4d00]",
   }[check.tone]
   const km = c.location_distance_km
   return (
@@ -68,6 +68,49 @@ function LocationCheckBox({ c }: { c: Case }) {
   )
 }
 
+function PhoneLine({ label, phone }: { label: string; phone: string }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <Field label={label}>
+      {shown ? (
+        <a href={`tel:${phone}`} className="font-medium tabular-nums text-primary hover:underline">
+          {phone}
+        </a>
+      ) : (
+        <span className="tabular-nums">
+          {maskPhone(phone)}{" "}
+          <button type="button" onClick={() => setShown(true)} className="ml-1 text-xs text-primary underline underline-offset-2">
+            Show and call
+          </button>
+        </span>
+      )}
+    </Field>
+  )
+}
+
+/** Who sent it and how to reach them. Numbers stay hidden until a coordinator chooses to call. */
+function ContactSection({ c }: { c: Case }) {
+  if (!c.reporter_name && !c.reporter_phone && !c.callback_number) return null
+  return (
+    <Section title="Contact">
+      {c.for_someone_else && (
+        <p className="mb-2 rounded bg-accent px-2 py-1.5 text-xs text-primary">
+          Sent by someone asking for help for another person
+        </p>
+      )}
+      <dl>
+        {c.reporter_name && <Field label={c.for_someone_else ? "Sent by" : "Name"}>{c.reporter_name}</Field>}
+        {c.reporter_phone && <PhoneLine label={c.for_someone_else ? "Sender's phone" : "Phone"} phone={c.reporter_phone} />}
+        {c.for_someone_else && c.contact_name && <Field label="Needs help">{c.contact_name}</Field>}
+        {c.for_someone_else && c.contact_phone && <PhoneLine label="Their phone" phone={c.contact_phone} />}
+        {!c.reporter_phone && c.callback_number && <PhoneLine label="Phone in message" phone={c.callback_number} />}
+        {c.district && <Field label="District">{c.district}</Field>}
+        {c.address_text && <Field label="Address given">{c.address_text}</Field>}
+      </dl>
+    </Section>
+  )
+}
+
 function maskPhone(n: string): string {
   return n.length > 4 ? `${"•".repeat(n.length - 3)}${n.slice(-3)}` : "•••"
 }
@@ -78,9 +121,10 @@ interface Props {
   c: Case | undefined
   onAssign: (id: string, team: string) => Promise<void>
   onRetry: (id: string) => Promise<void>
+  onResolve: (id: string) => Promise<void>
 }
 
-export function CaseDetail({ c, onAssign, onRetry }: Props) {
+export function CaseDetail({ c, onAssign, onRetry, onResolve }: Props) {
   const [team, setTeam] = useState(TEAMS[0])
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState("")
@@ -139,7 +183,7 @@ export function CaseDetail({ c, onAssign, onRetry }: Props) {
           </p>
         )}
         {failed && (
-          <div className="rounded-md bg-[#fbe7e5] px-3 py-2.5 text-sm text-[#a3170e]">
+          <div className="rounded-md bg-[#fdeceb] px-3 py-2.5 text-sm text-[#a8180e]">
             <p className="font-semibold">The AI couldn't read this message. Please read it yourself.</p>
             {c.ai_error && <p className="mt-1 text-xs opacity-80">{c.ai_error}</p>}
             <Button
@@ -168,10 +212,19 @@ export function CaseDetail({ c, onAssign, onRetry }: Props) {
 
       {/* Dispatch first: it's the action this screen exists for */}
       <div className="mx-5 mb-4 rounded-md border bg-card p-3">
-        {c.status === "assigned" ? (
+        {c.status === "resolved" ? (
           <p className="text-sm">
-            Assigned to <span className="font-semibold">{c.assigned_team}</span>
+            Helped by <span className="font-semibold">{c.assigned_team ?? "a team"}</span>
           </p>
+        ) : c.status === "assigned" ? (
+          <div className="flex items-center gap-2">
+            <p className="flex-1 text-sm">
+              Assigned to <span className="font-semibold">{c.assigned_team}</span>
+            </p>
+            <Button variant="outline" className="h-8" disabled={busy} onClick={() => run(() => onResolve(c.id))}>
+              Mark as helped
+            </Button>
+          </div>
         ) : (
           <div className="flex gap-2">
             <select
@@ -189,8 +242,10 @@ export function CaseDetail({ c, onAssign, onRetry }: Props) {
             </Button>
           </div>
         )}
-        {actionError && <p className="mt-2 text-xs text-[#a3170e]">{actionError}</p>}
+        {actionError && <p className="mt-2 text-xs text-[#a8180e]">{actionError}</p>}
       </div>
+
+      <ContactSection c={c} />
 
       {(audio || photo) && (
         <Section title="Attachments">
@@ -243,7 +298,7 @@ export function CaseDetail({ c, onAssign, onRetry }: Props) {
           </Field>
         </dl>
         {c.missing_fields.length > 0 && (
-          <p className="mt-2 rounded bg-[#faf2d6] px-2 py-1.5 text-xs text-[#7d5e00]">
+          <p className="mt-2 rounded bg-[#fef3dc] px-2 py-1.5 text-xs text-[#7a4d00]">
             Ask the sender for: {c.missing_fields.join(", ").replaceAll("_", " ")}
           </p>
         )}

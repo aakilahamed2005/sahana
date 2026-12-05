@@ -91,10 +91,24 @@ class Case(CaseExtraction):
 
     # What the sender sent (kept as-is so a person can always read the original)
     raw_text: Optional[str] = None
-    media_urls: list[str] = []          # served by the backend, e.g. /media/<id>.ogg
-    media_mime: Optional[str] = None
+    media_urls: list[str] = []          # served by the backend, e.g. /media/<id>-1.ogg
+    media_mimes: list[str] = []         # one per media_urls entry
     sender_lat: Optional[float] = None  # GPS from the sender's phone, if shared
     sender_lng: Optional[float] = None
+
+    # What the sender filled in on the form. People's own answers beat the AI's reading.
+    reporter_name: Optional[str] = None
+    reporter_phone: Optional[str] = None       # normalised, e.g. +94771234567
+    for_someone_else: bool = False
+    contact_name: Optional[str] = None         # the person who needs help, if not the reporter
+    contact_phone: Optional[str] = None
+    address_text: Optional[str] = None         # "Address or nearest landmark"
+    district: Optional[str] = None
+    form_people_count: Optional[int] = None
+    form_vulnerable: list[Vulnerable] = []
+    form_needs: list[Need] = []
+    form_water_level: Optional[str] = None     # ankle | knee | waist | chest | roof
+    consent_to_share: bool = False
 
     # Queue state
     ai_status: AiStatus = AiStatus.waiting

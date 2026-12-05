@@ -52,6 +52,17 @@ class Place:
     lng: float
     name: str
     confidence: float
+    district: Optional[str] = None
+
+
+def _district_from_components(components: list[dict], name_key: str) -> Optional[str]:
+    """Sri Lankan districts are administrative_area_level_2 in Google's address data."""
+    from pipeline.forms import clean_district
+
+    for comp in components or []:
+        if "administrative_area_level_2" in (comp.get("types") or []):
+            return clean_district(comp.get(name_key))
+    return None
 
 
 def in_sri_lanka(lat: float, lng: float) -> bool:
@@ -82,7 +93,7 @@ def _places_search(query: str) -> Optional[Place]:
     }
     headers = {
         "X-Goog-Api-Key": config.GOOGLE_MAPS_API_KEY,
-        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.types",
+        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.types,places.addressComponents",
     }
     r = requests.post(PLACES_URL, json=body, headers=headers, timeout=10)
     r.raise_for_status()
@@ -93,7 +104,8 @@ def _places_search(query: str) -> Optional[Place]:
     types = set(p.get("types") or [])
     broad = bool(types & BROAD_PLACE_TYPES)
     name = (p.get("displayName") or {}).get("text") or p.get("formattedAddress") or query
-    return Place(p["location"]["latitude"], p["location"]["longitude"], name, 0.5 if broad else 0.85)
+    district = _district_from_components(p.get("addressComponents") or [], "longText")
+    return Place(p["location"]["latitude"], p["location"]["longitude"], name, 0.5 if broad else 0.85, district)
 
 
 def _geocode(query: str) -> Optional[Place]:
@@ -106,7 +118,8 @@ def _geocode(query: str) -> Optional[Place]:
     top = data["results"][0]
     loc = top["geometry"]["location"]
     conf = GEOCODE_CONFIDENCE.get(top["geometry"].get("location_type", ""), 0.4)
-    return Place(loc["lat"], loc["lng"], top.get("formatted_address", query), conf)
+    district = _district_from_components(top.get("address_components") or [], "long_name")
+    return Place(loc["lat"], loc["lng"], top.get("formatted_address", query), conf, district)
 
 
 def find_place(query: str) -> Optional[Place]:
@@ -125,9 +138,20 @@ def find_place(query: str) -> Optional[Place]:
 
 def locate(case: Case) -> Case:
     """Fill in the pin, what was matched, and the location check. Changes the case in place."""
-    place = find_place(case.location_query or case.location_text)
+    query = case.location_query or case.location_text
+    if not query and case.address_text:
+        query = ", ".join(p for p in (case.address_text, case.district, "Sri Lanka") if p)
+    place = find_place(query) if query else None
+    if place is None and case.district:
+        # Nothing more precise: the district the sender chose, as a rough pin.
+        place = find_place(f"{case.district} District, Sri Lanka")
+        if place:
+            place.confidence = min(place.confidence, 0.3)
+            place.name = f"{case.district} District (rough)"
     if place:
         case.message_lat, case.message_lng, case.located_name = place.lat, place.lng, place.name
+        if not case.district and place.district:
+            case.district = place.district
 
     has_gps = case.sender_lat is not None and case.sender_lng is not None
 

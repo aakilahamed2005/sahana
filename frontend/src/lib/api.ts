@@ -1,4 +1,4 @@
-import type { Case } from "./types"
+import type { Case, FloodEvent, GaugeReading, PublicStats, StationsResponse, TrackInfo, Vulnerable, Need, WaterLevel } from "./types"
 
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000"
 
@@ -65,4 +65,101 @@ export async function submitMessage(msg: NewMessage): Promise<Case> {
   const res = await fetch(`${API_URL}/api/messages`, { method: "POST", body: form })
   if (!res.ok) throw new Error(await errorText(res))
   return (await res.json()) as Case
+}
+
+// ---------- The help form ----------
+
+export interface HelpRequest {
+  reporterName: string
+  reporterPhone: string
+  forSomeoneElse: boolean
+  contactName?: string
+  contactPhone?: string
+  addressText?: string
+  district?: string
+  lat?: number
+  lng?: number
+  waterLevel?: WaterLevel | null
+  peopleCount?: number | null
+  vulnerable: Vulnerable[]
+  needs: Need[]
+  description?: string
+  consent: boolean
+  files: { blob: Blob; name: string }[]
+}
+
+export async function submitHelpRequest(r: HelpRequest): Promise<Case> {
+  const f = new FormData()
+  f.append("reporter_name", r.reporterName)
+  f.append("reporter_phone", r.reporterPhone)
+  f.append("for_someone_else", String(r.forSomeoneElse))
+  if (r.forSomeoneElse && r.contactName) f.append("contact_name", r.contactName)
+  if (r.forSomeoneElse && r.contactPhone) f.append("contact_phone", r.contactPhone)
+  if (r.addressText) f.append("address_text", r.addressText)
+  if (r.district) f.append("district", r.district)
+  if (r.lat !== undefined && r.lng !== undefined) {
+    f.append("lat", String(r.lat))
+    f.append("lng", String(r.lng))
+  }
+  if (r.waterLevel) f.append("water_level", r.waterLevel)
+  if (r.peopleCount) f.append("people_count", String(r.peopleCount))
+  if (r.vulnerable.length) f.append("vulnerable", r.vulnerable.join(","))
+  if (r.needs.length) f.append("needs", r.needs.join(","))
+  if (r.description?.trim()) f.append("description", r.description.trim())
+  f.append("consent_to_share", String(r.consent))
+  for (const file of r.files) f.append("files", file.blob, file.name)
+
+  const res = await fetch(`${API_URL}/api/requests`, { method: "POST", body: f })
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as Case
+}
+
+// ---------- Public ----------
+
+export async function fetchTrack(id: string): Promise<TrackInfo> {
+  const res = await fetch(`${API_URL}/api/track/${encodeURIComponent(id.trim().toLowerCase())}`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as TrackInfo
+}
+
+export async function fetchPublicStats(): Promise<PublicStats> {
+  const res = await fetch(`${API_URL}/api/stats/public`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as PublicStats
+}
+
+export async function resolveCase(id: string): Promise<Case> {
+  const res = await fetch(`${API_URL}/api/cases/${id}/resolve`, { method: "POST" })
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as Case
+}
+
+// ---------- River levels ----------
+
+export async function fetchStations(): Promise<StationsResponse> {
+  const res = await fetch(`${API_URL}/api/flood/stations`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as StationsResponse
+}
+
+export async function fetchStationReadings(id: string): Promise<GaugeReading[]> {
+  const res = await fetch(`${API_URL}/api/flood/stations/${id}/readings`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as GaugeReading[]
+}
+
+export async function fetchFloodEvents(): Promise<FloodEvent[]> {
+  const res = await fetch(`${API_URL}/api/flood/events`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as FloodEvent[]
+}
+
+export async function addGaugeReading(stationId: string, level: number, time?: string): Promise<GaugeReading> {
+  const res = await fetch(`${API_URL}/api/flood/readings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ station_id: stationId, level, time }),
+  })
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as GaugeReading
 }

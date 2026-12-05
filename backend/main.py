@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import config
+from flood.gauges import router as flood_router
 from intake.web import router as intake_router
 from pipeline import ai_queue
 from pipeline.run import now
@@ -41,6 +42,7 @@ app.add_middleware(
 )
 
 app.include_router(intake_router)
+app.include_router(flood_router)
 
 # Saved voice notes and photos, so the dashboard can play and show them.
 config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
@@ -89,6 +91,17 @@ def assign_case(case_id: str, body: AssignRequest) -> Case:
     return store.save(case)
 
 
+@app.post("/api/cases/{case_id}/resolve", response_model=Case)
+def resolve_case(case_id: str) -> Case:
+    """The team reports back: help reached them."""
+    case = store.get(case_id)
+    if case is None:
+        raise HTTPException(404, "No case with that reference number.")
+    case.status = "resolved"
+    case.updated_at = now()
+    return store.save(case)
+
+
 @app.post("/api/cases/{case_id}/retry", response_model=Case)
 def retry_case(case_id: str) -> Case:
     """Put a case the AI couldn't read back in the queue."""
@@ -102,3 +115,49 @@ def retry_case(case_id: str) -> Case:
     store.save(case)
     ai_queue.enqueue(case.id)
     return case
+
+
+# ---------- Public: no names, phone numbers or exact locations ----------
+
+@app.get("/api/track/{case_id}")
+def track(case_id: str) -> dict:
+    """What a sender sees when they check their reference number."""
+    case = store.get(case_id.strip().lower())
+    if case is None:
+        raise HTTPException(404, "No request with that reference number. Check the number and try again.")
+    return {
+        "id": case.id,
+        "created_at": case.created_at,
+        "updated_at": case.updated_at,
+        "ai_status": case.ai_status,
+        "status": case.status,
+        "assigned_team": case.assigned_team,
+        "language": case.language,
+        "summary_en": case.summary_en,
+        "summary_local": case.summary_local,
+        "district": case.district,
+    }
+
+
+@app.get("/api/stats/public")
+def public_stats() -> dict:
+    """Totals anyone can see. Counts only: nothing that identifies a person."""
+    cases = store.list(limit=100000)
+    by_district: dict[str, int] = {}
+    by_need: dict[str, int] = {}
+    for c in cases:
+        if c.district:
+            by_district[c.district] = by_district.get(c.district, 0) + 1
+        for n in c.needs:
+            by_need[n.value] = by_need.get(n.value, 0) + 1
+    today = now()[:10]
+    return {
+        "total": len(cases),
+        "today": sum(1 for c in cases if c.created_at[:10] == today),
+        "open": sum(1 for c in cases if c.status == "open"),
+        "assigned": sum(1 for c in cases if c.status == "assigned"),
+        "resolved": sum(1 for c in cases if c.status == "resolved"),
+        "people_reported": sum(c.people_count or 0 for c in cases),
+        "by_district": dict(sorted(by_district.items(), key=lambda kv: -kv[1])),
+        "by_need": dict(sorted(by_need.items(), key=lambda kv: -kv[1])),
+    }

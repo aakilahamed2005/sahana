@@ -57,9 +57,9 @@ export function CaseMap({ cases, selectedId, onSelect }: Props) {
             center={[c.lat as number, c.lng as number]}
             radius={isSelected ? 12 : c.merged_count > 1 ? 10 : 8}
             pathOptions={{
-              color: isSelected ? "#142230" : "#ffffff",
+              color: isSelected ? "#101828" : "#ffffff",
               weight: isSelected ? 3 : 2,
-              fillColor: isReading(c) ? "#8c9aa5" : PRIORITY[c.priority].hex,
+              fillColor: isReading(c) ? "#98a2b3" : PRIORITY[c.priority].hex,
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onSelect(c.id) }}
