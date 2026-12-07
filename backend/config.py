@@ -23,6 +23,15 @@ GEMINI_FALLBACK_MODELS = [
     for m in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash").split(",")
     if m.strip()
 ]
+GEMINI_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+
+# Merge: spatial pre-filter + semantic similarity across languages
+MERGE_RADIUS_KM = float(os.getenv("MERGE_RADIUS_KM", "0.5"))
+MERGE_WINDOW_HOURS = float(os.getenv("MERGE_WINDOW_HOURS", "24"))
+MERGE_SIMILARITY_THRESHOLD = float(os.getenv("MERGE_SIMILARITY_THRESHOLD", "0.82"))
+
+# Follow-up: ask when location or people_count confidence is below this threshold
+FOLLOWUP_CONFIDENCE_THRESHOLD = float(os.getenv("FOLLOWUP_CONFIDENCE_THRESHOLD", "0.5"))
 
 GOOGLE_CLOUD_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
 

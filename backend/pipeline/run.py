@@ -8,17 +8,24 @@ Locate, See, Merge and Rank plug into process_case in later parts.
 """
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
 import config
+from agent.followup import draft_followup
 from pipeline.audio import to_supported_audio
 from pipeline.locate import locate
+from pipeline.merge import merge
+from pipeline.rank import rank
 from pipeline.schema import AiStatus, Case
+from pipeline.see import see
 from pipeline.understand import EXTENSION_MIME, _is_retryable, understand
 from store.firestore import store
+
+log = logging.getLogger("sahana.run")
 
 
 class RetryLater(Exception):
@@ -183,19 +190,50 @@ def process_case(case_id: str) -> Case:
     # Step 2: find the place in the message and check it against the sender's GPS.
     locate(case)
 
-    # Clear anything left from an earlier failed attempt; Rank (part 6) sets these properly.
+    # Clear anything left from an earlier failed attempt before Steps 3-5 populate them.
     case.reasons = []
     case.priority = 3
+    case.priority_score = 0.0
 
-    # TODO: see (photo analysis), merge (duplicates), rank (priority + reasons)
+    # Step 3: inspect attached photos for water depth, hazards, and reused-image suspicion.
+    try:
+        see(case)
+    except Exception as e:  # noqa: BLE001 - transient/vision failures must not discard extraction
+        log.warning("see failed for %s: %s", case.id, e)
+
+    # Step 4: group cross-lingual duplicate reports within 500m using Gemini Embeddings.
+    try:
+        merge(case)
+    except Exception as e:  # noqa: BLE001 - merge failures must not block triage
+        log.warning("merge failed for %s: %s", case.id, e)
+        case.cluster_id = case.cluster_id or case.id
+        case.merged_count = max(1, case.merged_count)
+
+    # Step 5: deterministic urgency score, priority tier, and reason chips in Python code.
+    rank(case)
 
     # A person looks at it if the location is missing, unclear, or doesn't add up.
     # (A missing people count is asked for in the case details, not a reason for review.)
+    location_gap = (
+        case.lat is None
+        or case.location_confidence < 0.5
+        or case.location_check in ("none", "differs", "abroad")
+    )
     case.needs_review = (
         case.lat is None
         or case.location_confidence < 0.5
         or case.location_check in ("differs", "abroad")
     )
+    if location_gap and not any("location" in f for f in case.missing_fields):
+        case.missing_fields.append("location_text")
+    if case.people_count is None and "people_count" not in case.missing_fields:
+        case.missing_fields.append("people_count")
+
+    # Step 6: draft & cache one clarifying question in the sender's language if needed.
+    try:
+        draft_followup(case)
+    except Exception as e:  # noqa: BLE001 - follow-up failures must not prevent saving the case
+        log.warning("followup failed for %s: %s", case.id, e)
 
     case.ai_status = AiStatus.done
     case.ai_error = None

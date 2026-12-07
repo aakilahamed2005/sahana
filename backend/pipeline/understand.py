@@ -106,14 +106,35 @@ RETRYABLE_CODES = {429, 500, 503, 504}
 
 
 def _is_retryable(error: Exception) -> bool:
-    code = getattr(error, "code", None) or getattr(error, "status_code", None)
-    if code in RETRYABLE_CODES:
-        return True
-    text = str(error)
-    name = type(error).__name__.lower()
-    return "timeout" in name or any(
-        s in text for s in ("UNAVAILABLE", "RESOURCE_EXHAUSTED", "overloaded", "high demand", "timed out")
-    )
+    for err in (error, getattr(error, "__cause__", None)):
+        if err is None:
+            continue
+        code = getattr(err, "code", None) or getattr(err, "status_code", None)
+        if code in RETRYABLE_CODES:
+            return True
+        text_lower = str(err).lower()
+        name = type(err).__name__.lower()
+        if (
+            "timeout" in name
+            or "remoteprotocolerror" in name
+            or "protocolerror" in name
+            or "connectionerror" in name
+            or any(
+                s in text_lower
+                for s in (
+                    "unavailable",
+                    "resource_exhausted",
+                    "overloaded",
+                    "high demand",
+                    "timed out",
+                    "server disconnected",
+                    "remoteprotocolerror",
+                    "connection reset",
+                )
+            )
+        ):
+            return True
+    return False
 
 
 def generate_with_retry(contents: list, gen_config: types.GenerateContentConfig, attempts_per_model: int = 2):

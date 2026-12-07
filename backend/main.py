@@ -7,7 +7,9 @@ Then open http://localhost:8000/docs to try the API in the browser.
 from __future__ import annotations
 
 import logging
+import re
 from contextlib import asynccontextmanager
+from typing import Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,11 +17,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import config
+from agent.followup import FollowupQuestion, clear_cached_followup, draft_followup, get_cached_followup
 from flood.gauges import router as flood_router
 from intake.web import router as intake_router
 from pipeline import ai_queue
 from pipeline.run import now
-from pipeline.schema import AiStatus, Case
+from pipeline.schema import AiStatus, Case, Language
 from store.firestore import store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -117,6 +120,70 @@ def retry_case(case_id: str) -> Case:
     return case
 
 
+@app.get("/api/cases/{case_id}/followup", response_model=FollowupQuestion)
+def get_case_followup(case_id: str) -> FollowupQuestion:
+    """Return the pre-computed follow-up question for a case without repeating LLM calls."""
+    case = store.get(case_id)
+    if case is None:
+        raise HTTPException(404, "No case with that reference number.")
+    cached = get_cached_followup(case_id)
+    if cached is not None:
+        return cached
+    if case.ai_status == AiStatus.done:
+        return draft_followup(case)
+    return FollowupQuestion(needed=False, language=case.language or Language.en)
+
+
+class FollowupReplyRequest(BaseModel):
+    answer: str
+    target_field: Optional[str] = None
+
+
+@app.post("/api/cases/{case_id}/followup")
+def submit_case_followup(case_id: str, body: FollowupReplyRequest) -> dict:
+    """Append a citizen's clarifying reply to the case and re-queue it for processing."""
+    cid = case_id.strip().lower()
+    case = store.get(cid)
+    if case is None:
+        raise HTTPException(404, "No request with that reference number.")
+    answer = body.answer.strip()
+    if not answer:
+        raise HTTPException(422, "Please enter your reply before sending.")
+
+    cached = get_cached_followup(cid)
+    field = body.target_field or (cached.target_field if cached else None)
+    label = field or "clarification"
+    addition = f"[Follow-up {label}]: {answer}"
+    case.raw_text = f"{case.raw_text}\n{addition}".strip() if case.raw_text else addition
+    case.transcript_original = (
+        f"{case.transcript_original}\n{addition}".strip() if case.transcript_original else addition
+    )
+
+    if field == "location":
+        case.address_text = answer[:300]
+        case.location_text = answer[:300]
+        case.missing_fields = [f for f in case.missing_fields if "location" not in f]
+    elif field == "people_count":
+        digits = re.search(r"\d+", answer)
+        if digits:
+            count = int(digits.group(0))
+            if 0 < count <= 5000:
+                case.form_people_count = count
+                case.people_count = count
+                case.confidence.people_count = 1.0
+                case.missing_fields = [f for f in case.missing_fields if f != "people_count"]
+
+    case.ai_status = AiStatus.waiting
+    case.attempts = 0
+    case.ai_error = None
+    case.updated_at = now()
+    store.save(case)
+    clear_cached_followup(cid)
+    ai_queue.enqueue(case.id)
+
+    return {"status": "queued", "id": case.id, "ai_status": case.ai_status}
+
+
 # ---------- Public: no names, phone numbers or exact locations ----------
 
 @app.get("/api/track/{case_id}")
@@ -136,6 +203,7 @@ def track(case_id: str) -> dict:
         "summary_en": case.summary_en,
         "summary_local": case.summary_local,
         "district": case.district,
+        "missing_fields": case.missing_fields,
     }
 
 

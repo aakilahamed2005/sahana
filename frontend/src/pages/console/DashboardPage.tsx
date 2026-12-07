@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { BarChart3, Upload, Waves } from "lucide-react"
+import { BarChart3, Upload, Waves, Zap } from "lucide-react"
 import type { Case } from "@/lib/types"
-import { assignCase, fetchCases, resolveCase, retryCase } from "@/lib/api"
+import { assignCase, fetchCase, fetchCases, resolveCase, retryCase, submitMessage } from "@/lib/api"
 import { PRIORITY, byUrgency, isReading } from "@/lib/labels"
 import { SAMPLE_CASES } from "@/lib/sampleCases"
 import { CaseCard } from "@/components/CaseCard"
@@ -11,13 +11,27 @@ import { CaseMap } from "@/components/CaseMap"
 import { cn } from "@/lib/utils"
 
 const REFRESH_MS = 5000
+const FAST_REFRESH_MS = 2000
 type Lane = "queue" | "review" | "assigned"
+
+const SURGE_INITIAL_REPORTS = [
+  "අම්මට ඇවිදින්න බෑ, අපි වහලේ උඩ ඉන්නේ. ඉක්මනට බෝට්ටුවක් එවන්න. වැල්ලම්පිටිය පාලම ළඟ.",
+  "අපේ ගෙදරට වතුර එනවා. අපි 5 දෙනෙක් ඉන්නවා, ළමයි දෙන්නෙකුත් ඉන්නවා. කැලණිය පන්සල ළඟ.",
+  "அப்பாவுக்கு டயாலிசிஸ் தேவை, மருத்துவமனைக்கு போக வழி இல்லை. கொலன்னாவ.",
+  "Badulla town - cracks in the wall and mud coming down the hill behind our house, 4 families still inside, no power.",
+  "We are stuck, water up to our chest, 3 people including a baby. Please come fast.",
+]
+
+const SURGE_KELANIYA_DUPLICATE =
+  "My neighbour near Kelaniya temple has water entering the house, 5 people including 2 children."
 
 export default function DashboardPage() {
   const [cases, setCases] = useState<Case[]>([])
   const [offline, setOffline] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lane, setLane] = useState<Lane>("queue")
+  const [simulating, setSimulating] = useState(false)
+  const [surgeError, setSurgeError] = useState("")
 
   const load = useCallback(async () => {
     try {
@@ -30,12 +44,14 @@ export default function DashboardPage() {
     }
   }, [])
 
-  // Poll the API every few seconds. Firestore live updates can replace this later.
+  const hasReading = cases.some(isReading)
+
+  // Poll the API faster while cases are actively being processed.
   useEffect(() => {
     void load()
-    const t = setInterval(() => void load(), REFRESH_MS)
+    const t = setInterval(() => void load(), hasReading || simulating ? FAST_REFRESH_MS : REFRESH_MS)
     return () => clearInterval(t)
-  }, [load])
+  }, [load, hasReading, simulating])
 
   const all = cases
 
@@ -62,6 +78,33 @@ export default function DashboardPage() {
   async function onRetry(id: string) {
     if (offline) return
     upsert(await retryCase(id))
+  }
+
+  async function onSimulateSurge() {
+    if (simulating) return
+    setSimulating(true)
+    setSurgeError("")
+    try {
+      const sent = await Promise.all(SURGE_INITIAL_REPORTS.map((text) => submitMessage({ text })))
+      await load()
+
+      // Wait briefly for the first Kelaniya report to finish processing so the duplicate merges cleanly.
+      const kelaniyaPrimary = sent[1]
+      if (kelaniyaPrimary) {
+        for (let i = 0; i < 15; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 1500))
+          const latest = await fetchCase(kelaniyaPrimary.id)
+          if (latest.ai_status === "done" || latest.ai_status === "failed") break
+        }
+      }
+
+      await submitMessage({ text: SURGE_KELANIYA_DUPLICATE })
+      await load()
+    } catch (e) {
+      setSurgeError(e instanceof Error ? e.message : "Could not send simulated flood surge.")
+    } finally {
+      setSimulating(false)
+    }
   }
 
   const lanes = useMemo(() => {
@@ -92,12 +135,24 @@ export default function DashboardPage() {
           <h1 className="text-xl font-semibold">Dashboard</h1>
           <p className="text-[13px] text-muted-foreground">Requests ranked by urgency. Updates every few seconds.</p>
         </div>
-        <div className="ml-auto flex gap-5">
+        <div className="ml-auto flex flex-wrap items-center gap-5">
+          <button
+            type="button"
+            onClick={() => void onSimulateSurge()}
+            disabled={simulating || offline}
+            className="flex items-center gap-2 rounded-full bg-[#d92d20] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#b42318] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Zap className="size-3.5" aria-hidden />
+            {simulating ? "Simulating Surge…" : "Simulate Flood Surge"}
+          </button>
           <QuickAction to="/console/import" icon={Upload} label="Import chat" />
           <QuickAction to="/console/rivers" icon={Waves} label="Add reading" />
           <QuickAction to="/console/stats" icon={BarChart3} label="Statistics" />
         </div>
       </div>
+      {surgeError && (
+        <div className="border-b bg-[#fdeceb] px-4 py-1.5 text-xs text-[#a8180e]">{surgeError}</div>
+      )}
 
       {/* Live counts */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-1 border-b bg-card px-4 py-2.5">

@@ -30,6 +30,8 @@ SL_HIGH = (9.95, 81.95)
 
 PLACES_URL = "https://places.googleapis.com/v1/places:searchText"
 GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json"
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_HEADERS = {"User-Agent": "SahanaDisasterResponse/1.0"}
 
 # Broad results (a whole district or town) are less useful for a rescue team than a landmark.
 BROAD_PLACE_TYPES = {"country", "administrative_area_level_1", "administrative_area_level_2", "locality", "sublocality"}
@@ -122,16 +124,68 @@ def _geocode(query: str) -> Optional[Place]:
     return Place(loc["lat"], loc["lng"], top.get("formatted_address", query), conf, district)
 
 
-def find_place(query: str) -> Optional[Place]:
-    """Places API first (best for landmarks), Geocoding as a backup. Never raises."""
-    if not query.strip() or not config.GOOGLE_MAPS_API_KEY:
+def _nominatim_query(query: str) -> Optional[Place]:
+    from pipeline.forms import clean_district
+
+    params = {
+        "q": query,
+        "format": "json",
+        "countrycodes": "lk",
+        "addressdetails": 1,
+        "limit": 1,
+    }
+    r = requests.get(NOMINATIM_URL, params=params, headers=NOMINATIM_HEADERS, timeout=10)
+    r.raise_for_status()
+    results = r.json() or []
+    if not results:
         return None
-    for search in (_places_search, _geocode):
+    top = results[0]
+    lat = float(top["lat"])
+    lng = float(top["lon"])
+    addr = top.get("address") or {}
+    district = clean_district(addr.get("state_district") or addr.get("county"))
+    addresstype = (top.get("addresstype") or top.get("type") or "").lower()
+    broad = addresstype in {"country", "state", "region", "county", "district", "city", "town", "administrative"}
+    name = top.get("name") or top.get("display_name") or query
+    return Place(lat, lng, name, 0.5 if broad else 0.75, district)
+
+
+def _nominatim_search(query: str) -> Optional[Place]:
+    """Free OpenStreetMap Nominatim search scoped to Sri Lanka when Google Maps key is unset."""
+    cleaned = query.strip()
+    if cleaned.lower().endswith(", sri lanka"):
+        cleaned = cleaned[: -len(", sri lanka")].strip()
+    elif cleaned.lower().endswith("sri lanka"):
+        cleaned = cleaned[: -len("sri lanka")].strip(" ,")
+    if not cleaned:
+        return None
+
+    place = _nominatim_query(f"{cleaned}, Sri Lanka")
+    if place:
+        return place
+
+    # If a specific landmark wasn't indexed in OSM, fall back to the town/last comma part.
+    if "," in cleaned:
+        broader = cleaned.split(",", 1)[1].strip()
+        if broader:
+            place = _nominatim_query(f"{broader}, Sri Lanka")
+            if place:
+                place.confidence = min(place.confidence, 0.5)
+                return place
+    return None
+
+
+def find_place(query: str) -> Optional[Place]:
+    """Places API first (best for landmarks), Geocoding as backup, Nominatim if no Maps key. Never raises."""
+    if not query.strip():
+        return None
+    searches = (_places_search, _geocode) if config.GOOGLE_MAPS_API_KEY else (_nominatim_search,)
+    for search in searches:
         try:
             place = search(query)
             if place and in_sri_lanka(place.lat, place.lng):
                 return place
-        except requests.RequestException as e:
+        except (requests.RequestException, ValueError, KeyError, TypeError) as e:
             log.warning("%s failed for %r: %s", search.__name__, query, e)
     return None
 

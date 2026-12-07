@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Check } from "lucide-react"
-import type { TrackInfo } from "@/lib/types"
-import { fetchTrack } from "@/lib/api"
+import { Check, MessageSquareWarning, Send } from "lucide-react"
+import { fetchFollowup, fetchTrack, submitFollowupReply, type FollowupQuestion, type TrackDetails } from "@/lib/api"
 import { formatDateTime, scriptFont } from "@/lib/labels"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui-bits"
@@ -11,14 +10,23 @@ import { cn } from "@/lib/utils"
 export default function TrackPage() {
   const [params, setParams] = useSearchParams()
   const [ref, setRef] = useState(params.get("ref") ?? "")
-  const [info, setInfo] = useState<TrackInfo | null>(null)
+  const [info, setInfo] = useState<TrackDetails | null>(null)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+
+  const [followup, setFollowup] = useState<FollowupQuestion | null>(null)
+  const [replyText, setReplyText] = useState("")
+  const [replyBusy, setReplyBusy] = useState(false)
+  const [replyError, setReplyError] = useState("")
+  const [replySent, setReplySent] = useState(false)
 
   async function look(id: string) {
     if (!id.trim()) return
     setBusy(true)
     setError("")
+    setFollowup(null)
+    setReplySent(false)
+    setReplyError("")
     try {
       setInfo(await fetchTrack(id))
       setParams({ ref: id.trim().toLowerCase() }, { replace: true })
@@ -36,9 +44,64 @@ export default function TrackPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Poll while the AI is reading (initial intake or after a follow-up reply).
+  useEffect(() => {
+    if (!info || (info.ai_status !== "waiting" && info.ai_status !== "processing")) return
+    let stop = false
+    const timer = setInterval(async () => {
+      try {
+        const latest = await fetchTrack(info.id)
+        if (!stop) setInfo(latest)
+      } catch {
+        /* keep polling briefly */
+      }
+    }, 2500)
+    return () => {
+      stop = true
+      clearInterval(timer)
+    }
+  }, [info])
+
+  // Fetch the cached follow-up question once AI reading finishes if critical fields are missing.
+  useEffect(() => {
+    if (!info || info.ai_status !== "done" || !(info.missing_fields && info.missing_fields.length > 0)) {
+      setFollowup(null)
+      return
+    }
+    let stop = false
+    void fetchFollowup(info.id)
+      .then((q) => {
+        if (!stop) setFollowup(q.needed && q.question ? q : null)
+      })
+      .catch(() => {
+        if (!stop) setFollowup(null)
+      })
+    return () => {
+      stop = true
+    }
+  }, [info])
+
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     void look(ref)
+  }
+
+  async function onReplySubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!info || !replyText.trim()) return
+    setReplyBusy(true)
+    setReplyError("")
+    try {
+      await submitFollowupReply(info.id, replyText.trim(), followup?.target_field)
+      setReplyText("")
+      setReplySent(true)
+      setFollowup(null)
+      setInfo(await fetchTrack(info.id))
+    } catch (err) {
+      setReplyError(err instanceof Error ? err.message : "Couldn't send your reply. Try again.")
+    } finally {
+      setReplyBusy(false)
+    }
   }
 
   const steps = info
@@ -103,6 +166,46 @@ export default function TrackPage() {
               </li>
             ))}
           </ol>
+
+          {replySent && (
+            <p className="mt-5 rounded-md bg-[#e2f3ec] px-3 py-2 text-sm text-[#0c6447]">
+              Thank you — your update was added to this request and our team is re-checking it.
+            </p>
+          )}
+
+          {followup?.needed && followup.question && (
+            <div className="mt-6 rounded-lg border border-[#f5a524]/50 bg-[#fef3dc]/60 p-4">
+              <div className="flex items-start gap-2.5">
+                <MessageSquareWarning className="mt-0.5 size-5 shrink-0 text-[#97440a]" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4d00]">
+                    Quick clarification needed
+                  </p>
+                  <p className={cn("mt-1 text-sm font-medium leading-relaxed text-foreground", scriptFont(followup.language))}>
+                    {followup.question}
+                  </p>
+                </div>
+              </div>
+              <form onSubmit={onReplySubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={
+                    followup.target_field === "people_count"
+                      ? "Enter number of people (e.g. 4)"
+                      : "Type your landmark, road, or village..."
+                  }
+                  className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
+                  aria-label="Follow-up answer"
+                />
+                <Button type="submit" className="h-10 gap-1.5 px-4" disabled={replyBusy || !replyText.trim()}>
+                  <Send className="size-3.5" aria-hidden />
+                  {replyBusy ? "Sending…" : "Send reply"}
+                </Button>
+              </form>
+              {replyError && <p className="mt-2 text-xs text-[#a8180e]">{replyError}</p>}
+            </div>
+          )}
 
           {(info.summary_local || info.summary_en) && (
             <div className="mt-6 border-t pt-4">

@@ -1,4 +1,4 @@
-import type { Case, FloodEvent, GaugeReading, PublicStats, StationsResponse, TrackInfo, Vulnerable, Need, WaterLevel } from "./types"
+import type { Case, FloodEvent, GaugeReading, Language, PublicStats, StationsResponse, TrackInfo, Vulnerable, Need, WaterLevel } from "./types"
 
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000"
 
@@ -116,10 +116,39 @@ export async function submitHelpRequest(r: HelpRequest): Promise<Case> {
 
 // ---------- Public ----------
 
-export async function fetchTrack(id: string): Promise<TrackInfo> {
+export type TrackDetails = TrackInfo & { missing_fields?: string[] }
+
+export interface FollowupQuestion {
+  needed: boolean
+  target_field: "location" | "people_count" | null
+  language: Language
+  question: string | null
+}
+
+export async function fetchTrack(id: string): Promise<TrackDetails> {
   const res = await fetch(`${API_URL}/api/track/${encodeURIComponent(id.trim().toLowerCase())}`)
   if (!res.ok) throw new Error(await errorText(res))
-  return (await res.json()) as TrackInfo
+  return (await res.json()) as TrackDetails
+}
+
+export async function fetchFollowup(id: string): Promise<FollowupQuestion> {
+  const res = await fetch(`${API_URL}/api/cases/${encodeURIComponent(id.trim().toLowerCase())}/followup`)
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as FollowupQuestion
+}
+
+export async function submitFollowupReply(
+  id: string,
+  answer: string,
+  targetField?: "location" | "people_count" | null,
+): Promise<{ status: string; id: string; ai_status: string }> {
+  const res = await fetch(`${API_URL}/api/cases/${encodeURIComponent(id.trim().toLowerCase())}/followup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answer, target_field: targetField ?? null }),
+  })
+  if (!res.ok) throw new Error(await errorText(res))
+  return (await res.json()) as { status: string; id: string; ai_status: string }
 }
 
 export async function fetchPublicStats(): Promise<PublicStats> {
