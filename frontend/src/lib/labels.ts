@@ -3,12 +3,15 @@ import type { Case, GaugeStatus, Hazard, Language, LocationCheck, Need, Vulnerab
 // Priority colours are the only strong colours in the interface.
 // Priority colours. Red is reserved for Critical, matching the "emergencies only" rule.
 export const PRIORITY: Record<Case["priority"], { label: string; hex: string; tint: string; text: string }> = {
-  1: { label: "Critical", hex: "#d92d20", tint: "#fdeceb", text: "#a8180e" },
-  2: { label: "High", hex: "#ea6a12", tint: "#fdeee3", text: "#97440a" },
-  3: { label: "Medium", hex: "#f5a524", tint: "#fef3dc", text: "#7a4d00" },
-  4: { label: "Low", hex: "#1f5fad", tint: "#e8f0fa", text: "#17488a" },
-  5: { label: "Info", hex: "#98a2b3", tint: "#eef1f5", text: "#475467" },
+  1: { label: "Critical", hex: "#f0463a", tint: "rgb(240 70 58 / 0.15)", text: "#ff9b92" },
+  2: { label: "High", hex: "#fb8a3c", tint: "rgb(251 138 60 / 0.15)", text: "#ffb582" },
+  3: { label: "Medium", hex: "#f6b93b", tint: "rgb(246 185 59 / 0.14)", text: "#fcd27e" },
+  4: { label: "Low", hex: "#5aa2ff", tint: "rgb(90 162 255 / 0.14)", text: "#a9cdff" },
+  5: { label: "Info", hex: "#8696aa", tint: "rgb(148 178 214 / 0.12)", text: "#b5c2d1" },
 }
+
+/** Grey for cases the AI hasn't read yet. */
+export const READING_HEX = "#5d6f85"
 
 export const LANGUAGE: Record<Language, string> = {
   si: "Sinhala",
@@ -98,11 +101,11 @@ export const LOCATION_CHECK: Record<LocationCheck, { title: string; detail: stri
 
 
 export const GAUGE_STATUS: Record<GaugeStatus, { label: string; hex: string; tint: string; text: string; rank: number }> = {
-  major: { label: "Major flood", hex: "#d92d20", tint: "#fdeceb", text: "#a8180e", rank: 0 },
-  minor: { label: "Minor flood", hex: "#ea6a12", tint: "#fdeee3", text: "#97440a", rank: 1 },
-  alert: { label: "Alert", hex: "#f5a524", tint: "#fef3dc", text: "#7a4d00", rank: 2 },
-  normal: { label: "Normal", hex: "#12805c", tint: "#e2f3ec", text: "#0c6447", rank: 3 },
-  no_reading: { label: "No reading", hex: "#98a2b3", tint: "#eef1f5", text: "#475467", rank: 4 },
+  major: { label: "Major flood", hex: "#f0463a", tint: "rgb(240 70 58 / 0.15)", text: "#ff9b92", rank: 0 },
+  minor: { label: "Minor flood", hex: "#fb8a3c", tint: "rgb(251 138 60 / 0.15)", text: "#ffb582", rank: 1 },
+  alert: { label: "Alert", hex: "#f6b93b", tint: "rgb(246 185 59 / 0.14)", text: "#fcd27e", rank: 2 },
+  normal: { label: "Normal", hex: "#35c48f", tint: "rgb(53 196 143 / 0.14)", text: "#7fe0b9", rank: 3 },
+  no_reading: { label: "No reading", hex: "#8696aa", tint: "rgb(148 178 214 / 0.12)", text: "#b5c2d1", rank: 4 },
 }
 
 export function formatDateTime(iso: string): string {

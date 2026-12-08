@@ -122,7 +122,7 @@ export default function TrackPage() {
     : []
 
   return (
-    <div className="mx-auto max-w-2xl px-6 pt-10 pb-16">
+    <div className="mx-auto max-w-2xl px-6 pt-12 pb-20">
       <PageHeader title="Check a request" intro="Enter the reference number you got when you sent your request." />
 
       <form onSubmit={onSubmit} className="flex gap-2">
@@ -130,19 +130,19 @@ export default function TrackPage() {
           value={ref}
           onChange={(e) => setRef(e.target.value)}
           placeholder="For example A1B2C3D4E5F6"
-          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-base uppercase tracking-wider tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
+          className="h-12 min-w-0 flex-1 rounded-xl border border-input bg-card/80 px-4 text-base uppercase tracking-wider tabular-nums outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-ring/15"
           aria-label="Reference number"
         />
-        <Button type="submit" className="h-11 px-5" disabled={busy}>
+        <Button type="submit" className="h-12 rounded-xl px-6" disabled={busy}>
           {busy ? "Checking…" : "Check"}
         </Button>
       </form>
-      {error && <p className="mt-3 rounded-md bg-[#fef3dc] px-3 py-2 text-sm text-[#7a4d00]">{error}</p>}
+      {error && <p className="animate-in fade-in mt-3 rounded-xl bg-alert-tint px-4 py-2.5 text-sm text-alert-text">{error}</p>}
 
       {info && (
-        <section className="mt-6 rounded-xl border bg-card p-5">
+        <section className="animate-rise mt-6 rounded-2xl border bg-card/80 p-6">
           <p className="text-sm text-muted-foreground">Reference</p>
-          <p className="text-2xl font-bold tracking-[0.12em] tabular-nums">{info.id.toUpperCase()}</p>
+          <p className="mt-1 text-3xl font-bold tracking-[0.12em] tabular-nums">{info.id.toUpperCase()}</p>
           {info.district && <p className="mt-1 text-sm text-muted-foreground">{info.district} District</p>}
 
           <ol className="mt-6">
@@ -153,8 +153,11 @@ export default function TrackPage() {
                 )}
                 <span
                   className={cn(
-                    "relative flex size-7 shrink-0 items-center justify-center rounded-full border-2",
-                    s.done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+                    "relative flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-500",
+                    s.done
+                      ? "border-primary bg-primary text-primary-foreground shadow-[0_0_14px_rgb(90_162_255/0.45)]"
+                      : "border-border bg-card",
+                    !s.done && steps.findIndex((x) => !x.done) === i && "border-primary/60 motion-safe:animate-pulse",
                   )}
                 >
                   {s.done && <Check className="size-4" aria-hidden />}
@@ -168,17 +171,17 @@ export default function TrackPage() {
           </ol>
 
           {replySent && (
-            <p className="mt-5 rounded-md bg-[#e2f3ec] px-3 py-2 text-sm text-[#0c6447]">
+            <p className="animate-in fade-in mt-5 rounded-xl bg-safe-tint px-4 py-2.5 text-sm text-safe-text">
               Thank you — your update was added to this request and our team is re-checking it.
             </p>
           )}
 
           {followup?.needed && followup.question && (
-            <div className="mt-6 rounded-lg border border-[#f5a524]/50 bg-[#fef3dc]/60 p-4">
+            <div className="animate-in fade-in slide-in-from-bottom-2 mt-6 rounded-2xl border border-alert/40 bg-alert-tint p-5">
               <div className="flex items-start gap-2.5">
-                <MessageSquareWarning className="mt-0.5 size-5 shrink-0 text-[#97440a]" aria-hidden />
+                <MessageSquareWarning className="mt-0.5 size-5 shrink-0 text-alert-text" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4d00]">
+                  <p className="text-sm font-semibold text-alert-text">
                     Quick clarification needed
                   </p>
                   <p className={cn("mt-1 text-sm font-medium leading-relaxed text-foreground", scriptFont(followup.language))}>
@@ -195,15 +198,15 @@ export default function TrackPage() {
                       ? "Enter number of people (e.g. 4)"
                       : "Type your landmark, road, or village..."
                   }
-                  className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
+                  className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background/70 px-3.5 text-sm outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-ring/15"
                   aria-label="Follow-up answer"
                 />
-                <Button type="submit" className="h-10 gap-1.5 px-4" disabled={replyBusy || !replyText.trim()}>
+                <Button type="submit" className="h-11 gap-1.5 rounded-xl px-5" disabled={replyBusy || !replyText.trim()}>
                   <Send className="size-3.5" aria-hidden />
                   {replyBusy ? "Sending…" : "Send reply"}
                 </Button>
               </form>
-              {replyError && <p className="mt-2 text-xs text-[#a8180e]">{replyError}</p>}
+              {replyError && <p className="mt-2 text-xs text-emergency-text">{replyError}</p>}
             </div>
           )}
 

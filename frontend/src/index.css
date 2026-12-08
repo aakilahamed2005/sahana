@@ -47,76 +47,44 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Sahana "Monsoon night" theme. Dark by default: people often ask for help at night,
+   during power cuts, on low battery; coordinators watch it for hours in an ops room.
+   Ink and blue: structure and everyday actions. Red: emergencies ONLY (Request help,
+   call 117, Critical). Orange, amber, green: flood and priority status. */
 :root {
-    /* Sahana "Rescue navy" palette.
-       Navy: structure (navbar, sidebar). Blue: everyday actions. Red: emergencies ONLY
-       (Request help, call 117, critical). Amber/orange/green: flood and priority status. */
-    --background: #f4f6f9;
-    --foreground: #101828;
-    --card: #ffffff;
-    --card-foreground: #101828;
-    --popover: #ffffff;
-    --popover-foreground: #101828;
-    --primary: #1f5fad;
-    --primary-foreground: #ffffff;
-    --secondary: #eef1f5;
-    --secondary-foreground: #101828;
-    --muted: #eef1f5;
-    --muted-foreground: #475467;
-    --accent: #e8f0fa;
-    --accent-foreground: #17488a;
-    --destructive: #d92d20;
-    --border: #e4e7ec;
-    --input: #d0d5dd;
-    --ring: #1f5fad;
-    --chart-1: #1f5fad;
-    --chart-2: #d92d20;
-    --chart-3: #ea6a12;
-    --chart-4: #f5a524;
-    --chart-5: #12805c;
+    color-scheme: dark;
+    --background: #0a131f;
+    --foreground: #e7edf5;
+    --card: #101c2b;
+    --card-foreground: #e7edf5;
+    --popover: #13212f;
+    --popover-foreground: #e7edf5;
+    --primary: #5aa2ff;
+    --primary-foreground: #04101e;
+    --secondary: #182739;
+    --secondary-foreground: #e7edf5;
+    --muted: #182739;
+    --muted-foreground: #93a4b8;
+    --accent: rgb(90 162 255 / 0.13);
+    --accent-foreground: #a9cdff;
+    --destructive: #f0463a;
+    --border: rgb(148 178 214 / 0.13);
+    --input: rgb(148 178 214 / 0.22);
+    --ring: #5aa2ff;
+    --chart-1: #5aa2ff;
+    --chart-2: #f0463a;
+    --chart-3: #fb8a3c;
+    --chart-4: #f6b93b;
+    --chart-5: #35c48f;
     --radius: 0.75rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #101828;
-    --sidebar-primary: #0e2a47;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e8f0fa;
-    --sidebar-accent-foreground: #17488a;
-    --sidebar-border: #e4e7ec;
-    --sidebar-ring: #1f5fad;
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar: #0d1826;
+    --sidebar-foreground: #e7edf5;
+    --sidebar-primary: #5aa2ff;
+    --sidebar-primary-foreground: #04101e;
+    --sidebar-accent: rgb(90 162 255 / 0.13);
+    --sidebar-accent-foreground: #a9cdff;
+    --sidebar-border: rgb(148 178 214 / 0.13);
+    --sidebar-ring: #5aa2ff;
 }
 
 @layer base {
@@ -130,63 +98,160 @@
     @apply font-sans;
     }
 }
-/* Brand colours as Tailwind classes: bg-navy, text-emergency, bg-alert, ... */
+/* Brand colours as Tailwind classes: bg-navy, text-emergency, bg-alert-tint, ... */
 @theme {
-    --color-navy: #0e2a47;
-    --color-navy-700: #163a5f;
-    --color-action-dark: #17488a;
-    --color-emergency: #d92d20;
-    --color-emergency-dark: #b42318;
-    --color-emergency-tint: #fdeceb;
-    --color-emergency-text: #a8180e;
-    --color-minor: #ea6a12;
-    --color-minor-tint: #fdeee3;
-    --color-minor-text: #97440a;
-    --color-alert: #f5a524;
-    --color-alert-tint: #fef3dc;
-    --color-alert-text: #7a4d00;
-    --color-safe: #12805c;
-    --color-safe-tint: #e2f3ec;
-    --color-safe-text: #0c6447;
+    --color-ink: #0a131f;
+    --color-navy: #0d1826;
+    --color-navy-700: #13233a;
+    --color-raised: #142335;
+    --color-action-dark: #3b86ea;
+    --color-emergency: #e5352a;
+    --color-emergency-dark: #c42a20;
+    --color-emergency-tint: rgb(240 70 58 / 0.14);
+    --color-emergency-text: #ff9b92;
+    --color-minor: #fb8a3c;
+    --color-minor-tint: rgb(251 138 60 / 0.14);
+    --color-minor-text: #ffb582;
+    --color-alert: #f6b93b;
+    --color-alert-tint: rgb(246 185 59 / 0.13);
+    --color-alert-text: #fcd27e;
+    --color-safe: #35c48f;
+    --color-safe-tint: rgb(53 196 143 / 0.14);
+    --color-safe-text: #7fe0b9;
     --font-sinhala: "Noto Sans Sinhala", "Inter", sans-serif;
     --font-tamil: "Noto Sans Tamil", "Inter", sans-serif;
+
+    --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-page: page-in 0.35s ease-out both;
+    --animate-ripple: ripple 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+    --animate-shimmer: shimmer 1.6s linear infinite;
+    --animate-live: live 1.8s ease-out infinite;
+    --animate-card-in: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @layer base {
     body {
         -webkit-font-smoothing: antialiased;
+        font-feature-settings: "cv11", "ss01";
     }
     :focus-visible {
         outline: 2px solid var(--ring);
         outline-offset: 2px;
     }
+    ::selection {
+        background: rgb(90 162 255 / 0.35);
+    }
+    /* Quiet scrollbars that match the theme */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(148 178 214 / 0.22) transparent;
+    }
+    input, textarea, select {
+        color-scheme: dark;
+    }
 }
 
-/* Landing hero: the picture scrolls slower than the page (parallax).
+/* ---------- Landing hero ----------
+   The flood picture sits behind a dark wash and scrolls slower than the page (parallax).
    Replace public/hero-flood.svg with a real photo (e.g. hero-flood.jpg) and update the url. */
 .hero-parallax {
-    background: #0e2a47 url("/hero-flood.svg") center / cover no-repeat fixed;
+    background: #0a131f url("/hero-flood.svg") center / cover no-repeat fixed;
 }
-@media (prefers-reduced-motion: reduce), (hover: none) {
-    /* Phones ignore "fixed" backgrounds; reduced motion turns parallax off */
-    .hero-parallax { background-attachment: scroll; }
+.hero-wash {
+    background:
+        radial-gradient(70% 60% at 78% 38%, rgb(229 53 42 / 0.16), transparent 70%),
+        linear-gradient(180deg, rgb(10 19 31 / 0.55) 0%, rgb(10 19 31 / 0.78) 60%, #0a131f 100%);
+}
+
+/* The water line: two slow layers drifting along the bottom of the hero */
+.wave {
+    position: absolute;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background-repeat: repeat-x;
+    background-size: 50% 100%;
+}
+.wave-back {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C150 20 300 100 450 60 S750 20 900 60 S1100 100 1200 60 V120 H0Z' fill='%235aa2ff' fill-opacity='0.10'/%3E%3C/svg%3E");
+    animation: drift 22s linear infinite;
+}
+.wave-front {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 75 C200 45 400 105 600 75 S1000 45 1200 75 V120 H0Z' fill='%230a131f'/%3E%3Cpath d='M0 75 C200 45 400 105 600 75 S1000 45 1200 75' fill='none' stroke='%235aa2ff' stroke-opacity='0.45' stroke-width='1.5'/%3E%3C/svg%3E");
+    animation: drift 14s linear infinite reverse;
+}
+@keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
 }
 
 /* Floating glass navbar */
 .glass {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    background: rgb(13 24 38 / 0.62);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
 }
 
-/* Map */
+/* Faint grid behind the console and forms: an ops-room surface, not decoration */
+.grid-surface {
+    background-image:
+        linear-gradient(rgb(148 178 214 / 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(148 178 214 / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+/* Loading placeholder */
+.skeleton {
+    background: linear-gradient(90deg, var(--secondary) 0%, #1f3248 50%, var(--secondary) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+}
+
+/* Gauge and bar fills grow in from the left when they first appear */
+.grow-x {
+    transform-origin: left center;
+    animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.grow-y {
+    transform-origin: bottom center;
+    animation: grow-y 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes grow-y {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+/* ---------- Map (dark tiles) ---------- */
 .leaflet-container {
     font-family: inherit;
-    background: #e9eef3;
+    background: #0b1521;
 }
-.map-muted .leaflet-tile-pane {
-    filter: grayscale(1) contrast(0.92) brightness(1.06);
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    background: #13212f;
+    color: #e7edf5;
+    border-bottom-color: rgb(148 178 214 / 0.16);
 }
+.leaflet-bar {
+    border: 1px solid rgb(148 178 214 / 0.16) !important;
+    box-shadow: none !important;
+}
+.leaflet-control-attribution {
+    background: rgb(10 19 31 / 0.75) !important;
+    color: #93a4b8 !important;
+}
+.leaflet-control-attribution a { color: #a9cdff !important; }
+.leaflet-tooltip {
+    background: #13212f;
+    color: #e7edf5;
+    border: 1px solid rgb(148 178 214 / 0.2);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    border-radius: 8px;
+    max-width: 280px;
+    white-space: normal;
+}
+.leaflet-tooltip-top:before { border-top-color: #13212f; }
 
 /* Unassigned critical cases: one slow pulse to pull the eye */
 .pin-pulse {
@@ -195,21 +260,61 @@
     animation: pin-pulse 2.4s ease-out infinite;
     pointer-events: none;
 }
-@keyframes pin-pulse {
-    0% { transform: scale(1); opacity: 0.55; }
-    100% { transform: scale(2.6); opacity: 0; }
-}
 
 /* A message the AI is still reading */
 .reading-dot {
     animation: reading 1.2s ease-in-out infinite;
 }
+
+@keyframes pin-pulse {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(2.6); opacity: 0; }
+}
 @keyframes reading {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.25; }
 }
+@keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes card-in {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ripple {
+    0% { transform: scale(0.62); opacity: 0.55; }
+    100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+@keyframes live {
+    0% { box-shadow: 0 0 0 0 rgb(53 196 143 / 0.6); }
+    100% { box-shadow: 0 0 0 8px rgb(53 196 143 / 0); }
+}
+@keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
 
+/* Everything above switches off for people who ask for less motion,
+   and phones ignore "fixed" backgrounds anyway. */
+@media (hover: none) {
+    .hero-parallax { background-attachment: scroll; }
+}
 @media (prefers-reduced-motion: reduce) {
-    .pin-pulse { animation: none; opacity: 0.35; }
-    .reading-dot { animation: none; }
+    .hero-parallax { background-attachment: scroll; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .wave, .pin-pulse, .reading-dot, .skeleton { animation: none !important; }
+    .pin-pulse { opacity: 0.35; }
 }

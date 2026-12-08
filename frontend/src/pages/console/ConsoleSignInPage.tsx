@@ -30,16 +30,23 @@ export default function ConsoleSignInPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <div className="flex items-center justify-center gap-2.5 bg-navy py-[18px] text-white">
-        <Mark className="size-[26px]" />
-        <span className="text-[15px] font-bold">Sahana</span>
-        <span className="text-[13px] opacity-85">Coordination</span>
+    <div className="grid-surface relative flex min-h-dvh flex-col overflow-hidden bg-background">
+      <span aria-hidden className="pointer-events-none absolute top-[-200px] left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" />
+      <div className="relative flex items-center justify-center gap-2.5 py-6">
+        <span className="flex size-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2b6fd0] to-[#123f7a] text-white shadow-[0_6px_18px_rgb(43_111_208/0.35)]">
+          <Mark className="size-[22px]" />
+        </span>
+        <span className="text-[17px] font-bold">Sahana</span>
+        <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">Coordination</span>
       </div>
 
-      <main className="flex flex-1 items-start justify-center px-4 pt-16 pb-10">
-        <form onSubmit={submit} className="w-full max-w-[400px] rounded-[18px] border bg-card p-8" noValidate>
-          <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
+      <main className="relative flex flex-1 items-start justify-center px-4 pt-10 pb-10">
+        <form
+          onSubmit={submit}
+          className="animate-rise w-full max-w-[400px] rounded-3xl border bg-card/90 p-8 shadow-[0_30px_80px_rgb(0_0_0/0.45)] backdrop-blur"
+          noValidate
+        >
+          <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary ring-1 ring-primary/30">
             <Lock className="size-5" aria-hidden />
           </span>
           <h1 className="mt-4 text-2xl font-semibold">Coordinator sign in</h1>
@@ -57,7 +64,7 @@ export default function ConsoleSignInPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 outline-none focus:border-primary"
+            className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-ring/15"
           />
 
           <label htmlFor="password" className="mt-4 block text-sm font-medium">
@@ -70,11 +77,11 @@ export default function ConsoleSignInPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 outline-none focus:border-primary"
+            className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-ring/15"
           />
 
           {error && (
-            <p role="alert" className="mt-4 rounded-lg bg-emergency-tint px-3 py-2 text-sm text-emergency-text">
+            <p role="alert" className="animate-in fade-in slide-in-from-top-1 mt-4 rounded-lg bg-emergency-tint px-3 py-2 text-sm text-emergency-text">
               {error}
             </p>
           )}
@@ -82,7 +89,7 @@ export default function ConsoleSignInPage() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-6 h-12 w-full rounded-xl bg-primary font-semibold text-white hover:bg-action-dark disabled:opacity-60"
+            className="mt-6 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground transition-[filter,transform] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
           >
             {busy ? "Signing in…" : "Sign in"}
           </button>

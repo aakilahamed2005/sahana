@@ -5,7 +5,7 @@ import { addGaugeReading, fetchFloodEvents, fetchStationReadings, fetchStations 
 import { GAUGE_STATUS, formatDateTime } from "@/lib/labels"
 import { GaugeBar } from "@/components/GaugeBar"
 import { LevelChart } from "@/components/LevelChart"
-import { PageHeader, Panel } from "@/components/ui-bits"
+import { CountUp, PageHeader, Panel } from "@/components/ui-bits"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -66,7 +66,7 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
   const selected = stations.find((s) => s.id === selectedId)
 
   return (
-    <div className={cn("mx-auto max-w-7xl px-4 sm:px-6", canEdit ? "py-6 lg:py-8" : "pt-10 pb-12")}>
+    <div className={cn("mx-auto max-w-7xl px-4 sm:px-6", canEdit ? "py-6 lg:py-8" : "pt-12 pb-16")}>
       <PageHeader
         title="River levels"
         intro="Water levels at the Irrigation Department's river gauging stations, compared with each station's alert, minor flood and major flood levels."
@@ -78,7 +78,7 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
         )}
       </PageHeader>
 
-      {error && <p className="mb-6 rounded-lg bg-[#fef3dc] px-4 py-3 text-sm text-[#7a4d00]">{error}</p>}
+      {error && <p className="mb-6 rounded-xl bg-alert-tint px-4 py-3 text-sm text-alert-text">{error}</p>}
 
       {/* Status counts double as filters */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -91,19 +91,19 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
               aria-pressed={active}
               onClick={() => setStatusFilter(active ? null : k)}
               className={cn(
-                "rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/30",
-                active && "ring-2 ring-primary",
+                "relative overflow-hidden rounded-2xl border bg-card/80 px-4 py-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25",
+                active && "border-primary/60 ring-2 ring-primary/40",
               )}
             >
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="size-2.5 rounded-full" style={{ backgroundColor: GAUGE_STATUS[k].hex }} />
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: GAUGE_STATUS[k].hex, boxShadow: counts[k] && (k === "major" || k === "minor") ? `0 0 10px ${GAUGE_STATUS[k].hex}` : undefined }} />
                 {GAUGE_STATUS[k].label}
               </span>
               <span
-                className="mt-1 block text-2xl font-bold tabular-nums"
-                style={counts[k] && k !== "normal" && k !== "no_reading" ? { color: GAUGE_STATUS[k].hex } : undefined}
+                className="mt-1.5 block text-3xl font-bold tracking-tight tabular-nums"
+                style={counts[k] && k !== "normal" && k !== "no_reading" ? { color: GAUGE_STATUS[k].text } : undefined}
               >
-                {counts[k]}
+                <CountUp value={counts[k]} />
               </span>
             </button>
           )
@@ -119,12 +119,12 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search station or river"
-                className="h-8 w-44 rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:border-primary"
+                className="h-9 w-44 rounded-lg border border-input bg-background/60 px-3 text-sm outline-none transition-colors focus:border-primary"
               />
               <select
                 value={basin}
                 onChange={(e) => setBasin(e.target.value)}
-                className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+                className="h-9 rounded-lg border border-input bg-background/60 px-2 text-sm"
                 aria-label="River basin"
               >
                 <option value="">All basins</option>
@@ -146,7 +146,7 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
             {grouped.length === 0 && <p className="p-4 text-sm text-muted-foreground">No stations match.</p>}
             {grouped.map((g) => (
               <div key={g.basin}>
-                <p className="bg-secondary/50 px-4 py-1.5 text-xs font-semibold text-muted-foreground">{g.basin}</p>
+                <p className="bg-white/[0.025] px-4 py-1.5 text-xs font-semibold text-muted-foreground">{g.basin}</p>
                 {g.rows.map((s) => (
                   <button
                     key={s.id}
@@ -154,7 +154,7 @@ export default function RiversView({ canEdit = false }: { canEdit?: boolean }) {
                     onClick={() => setSelectedId(s.id)}
                     className={cn(
                       "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b px-4 py-3 text-left transition-colors last:border-b-0 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_88px_112px]",
-                      s.id === selectedId ? "bg-accent" : "hover:bg-secondary/50",
+                      s.id === selectedId ? "bg-accent" : "hover:bg-white/[0.03]",
                     )}
                   >
                     <span className="min-w-0">
@@ -209,7 +209,7 @@ function StatusPill({ status, className }: { status: GaugeStatus; className?: st
   const s = GAUGE_STATUS[status]
   return (
     <span
-      className={cn("inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-semibold", className)}
+      className={cn("inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold", className)}
       style={{ backgroundColor: s.tint, color: s.text }}
     >
       <span className="size-1.5 rounded-full" style={{ backgroundColor: s.hex }} />
@@ -223,7 +223,7 @@ function Trend({ trend }: { trend: Station["trend"] }) {
   const Icon = trend === "rising" ? ArrowUp : trend === "falling" ? ArrowDown : ArrowRight
   return (
     <Icon
-      className={cn("ml-1 inline size-3.5 align-[-2px]", trend === "rising" ? "text-[#d92d20]" : "text-muted-foreground")}
+      className={cn("ml-1 inline size-3.5 align-[-2px]", trend === "rising" ? "text-emergency-text" : "text-muted-foreground")}
       aria-label={trend}
     />
   )
@@ -278,7 +278,7 @@ function StationDetail({ station, onAdded, canEdit }: { station: Station; onAdde
         {station.pct_of_major !== null && (
           <div>
             <p className="text-xs text-muted-foreground">Of major flood level</p>
-            <p className="text-xl font-semibold tabular-nums" style={{ color: GAUGE_STATUS[station.status].hex }}>
+            <p className="text-xl font-semibold tabular-nums" style={{ color: GAUGE_STATUS[station.status].text }}>
               {station.pct_of_major}%
             </p>
           </div>
@@ -293,7 +293,7 @@ function StationDetail({ station, onAdded, canEdit }: { station: Station; onAdde
 
       <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
         {(["alert", "minor", "major"] as const).map((k) => (
-          <div key={k} className="rounded-md px-2 py-2" style={{ backgroundColor: GAUGE_STATUS[k].tint }}>
+          <div key={k} className="rounded-lg px-2 py-2" style={{ backgroundColor: GAUGE_STATUS[k].tint }}>
             <dt className="text-xs" style={{ color: GAUGE_STATUS[k].text }}>
               {GAUGE_STATUS[k].label}
             </dt>
@@ -337,9 +337,9 @@ function StationDetail({ station, onAdded, canEdit }: { station: Station; onAdde
             onChange={(e) => setLevel(e.target.value)}
             inputMode="decimal"
             placeholder={`Level in ${station.unit}`}
-            className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2.5 text-sm tabular-nums outline-none focus:border-primary"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background/60 px-3 text-sm tabular-nums outline-none transition-colors focus:border-primary"
           />
-          <Button className="h-9" onClick={save} disabled={saving}>
+          <Button className="h-10 rounded-lg" onClick={save} disabled={saving}>
             Save reading
           </Button>
         </div>

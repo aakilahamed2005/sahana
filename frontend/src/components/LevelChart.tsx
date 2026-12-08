@@ -45,9 +45,21 @@ export function LevelChart({ station, readings }: { station: Station; readings: 
       <text x={pad.l - 6} y={pad.t + (H - pad.t - pad.b) / 2} textAnchor="end" fontSize="9" fill="var(--muted-foreground)">
         {station.unit}
       </text>
-      <path d={path} fill="none" stroke="#1f5fad" strokeWidth="2" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="level-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#5aa2ff" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#5aa2ff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {readings.length > 1 && (
+        <path
+          d={`${path} L${x(t1).toFixed(1)},${H - pad.b} L${x(t0).toFixed(1)},${H - pad.b} Z`}
+          fill="url(#level-fill)"
+        />
+      )}
+      <path d={path} fill="none" stroke="#5aa2ff" strokeWidth="2" strokeLinejoin="round" />
       {readings.map((r) => (
-        <circle key={r.time} cx={x(new Date(r.time).getTime())} cy={y(r.level)} r="3" fill="#1f5fad">
+        <circle key={r.time} cx={x(new Date(r.time).getTime())} cy={y(r.level)} r="3" fill="#5aa2ff" stroke="#0a131f" strokeWidth="1.5">
           <title>
             {r.level} {station.unit}, {new Date(r.time).toLocaleString("en-GB")}
           </title>

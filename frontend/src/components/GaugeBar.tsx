@@ -22,15 +22,19 @@ export function GaugeBar({ level, alert, minor, major, status }: Props) {
     <div className="relative h-2.5 w-full rounded-full bg-secondary" role="img" aria-label={level === null ? "No reading" : `${level} against major flood level ${major}`}>
       {level !== null && (
         <div
-          className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: pos(level), backgroundColor: GAUGE_STATUS[status].hex }}
+          className="grow-x absolute inset-y-0 left-0 rounded-full"
+          style={{
+            width: pos(level),
+            backgroundColor: GAUGE_STATUS[status].hex,
+            boxShadow: status === "major" || status === "minor" ? `0 0 12px ${GAUGE_STATUS[status].hex}66` : undefined,
+          }}
         />
       )}
       {marks.map((m) => (
         <span
           key={m.name}
           title={`${m.name}: ${m.v}`}
-          className="absolute -top-1 h-[18px] w-0.5 rounded-full"
+          className="absolute -top-1 h-[18px] w-0.5 rounded-full opacity-80"
           style={{ left: pos(m.v), backgroundColor: m.color }}
         />
       ))}

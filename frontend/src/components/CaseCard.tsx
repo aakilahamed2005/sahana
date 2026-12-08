@@ -1,5 +1,5 @@
 import type { Case } from "@/lib/types"
-import { PRIORITY, isReading, languageName, timeAgo } from "@/lib/labels"
+import { PRIORITY, READING_HEX, isReading, languageName, timeAgo } from "@/lib/labels"
 import { cn } from "@/lib/utils"
 import { Chip, PriorityBadge } from "./PriorityBadge"
 
@@ -21,14 +21,14 @@ export function CaseCard({ c, selected, onSelect }: Props) {
       onClick={() => onSelect(c.id)}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "relative block w-full border-b px-4 py-3 text-left transition-colors",
-        selected ? "bg-accent" : "bg-card hover:bg-secondary/60",
+        "animate-card-in relative block w-full border-b px-4 py-3.5 text-left transition-colors",
+        selected ? "bg-accent" : "hover:bg-secondary/70",
       )}
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 left-0 w-1"
-        style={{ backgroundColor: reading ? "#98a2b3" : PRIORITY[c.priority].hex }}
+        className="absolute inset-y-2 left-0 w-1 rounded-r-full"
+        style={{ backgroundColor: reading ? READING_HEX : PRIORITY[c.priority].hex }}
       />
       <div className="mb-1.5 flex items-center gap-2">
         {reading ? (

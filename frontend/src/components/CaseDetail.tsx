@@ -34,12 +34,12 @@ function Field({ label, children, missing }: { label: string; children: ReactNod
 
 function Confidence({ label, value }: { label: string; value: number }) {
   const pct = Math.round(value * 100)
-  const color = value >= 0.7 ? "#12805c" : value >= 0.4 ? "#f5a524" : "#d92d20"
+  const color = value >= 0.7 ? "#35c48f" : value >= 0.4 ? "#f6b93b" : "#f0463a"
   return (
     <div className="grid grid-cols-[112px_1fr_40px] items-center gap-3 py-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
       <span className="h-1.5 overflow-hidden rounded-full bg-secondary">
-        <span className="block h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
+        <span className="grow-x block h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
       </span>
       <span className="text-right text-xs tabular-nums text-muted-foreground">{pct}%</span>
     </div>
@@ -50,9 +50,9 @@ function LocationCheckBox({ c }: { c: Case }) {
   if (!c.location_check) return null
   const check = LOCATION_CHECK[c.location_check]
   const styles = {
-    ok: "bg-[#e2f3ec] text-[#0c6447]",
-    info: "bg-accent text-primary",
-    warn: "bg-[#fef3dc] text-[#7a4d00]",
+    ok: "bg-safe-tint text-safe-text",
+    info: "bg-accent text-accent-foreground",
+    warn: "bg-alert-tint text-alert-text",
   }[check.tone]
   const km = c.location_distance_km
   return (
@@ -183,7 +183,7 @@ export function CaseDetail({ c, onAssign, onRetry, onResolve }: Props) {
           </p>
         )}
         {failed && (
-          <div className="rounded-md bg-[#fdeceb] px-3 py-2.5 text-sm text-[#a8180e]">
+          <div className="rounded-md bg-emergency-tint px-3 py-2.5 text-sm text-emergency-text">
             <p className="font-semibold">The AI couldn't read this message. Please read it yourself.</p>
             {c.ai_error && <p className="mt-1 text-xs opacity-80">{c.ai_error}</p>}
             <Button
@@ -242,7 +242,7 @@ export function CaseDetail({ c, onAssign, onRetry, onResolve }: Props) {
             </Button>
           </div>
         )}
-        {actionError && <p className="mt-2 text-xs text-[#a8180e]">{actionError}</p>}
+        {actionError && <p className="mt-2 text-xs text-emergency-text">{actionError}</p>}
       </div>
 
       <ContactSection c={c} />
@@ -298,7 +298,7 @@ export function CaseDetail({ c, onAssign, onRetry, onResolve }: Props) {
           </Field>
         </dl>
         {c.missing_fields.length > 0 && (
-          <p className="mt-2 rounded bg-[#fef3dc] px-2 py-1.5 text-xs text-[#7a4d00]">
+          <p className="mt-2 rounded bg-alert-tint px-2 py-1.5 text-xs text-alert-text">
             Ask the sender for: {c.missing_fields.join(", ").replaceAll("_", " ")}
           </p>
         )}

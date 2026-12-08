@@ -1,10 +1,10 @@
 import { useEffect } from "react"
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet"
 import type { Case } from "@/lib/types"
-import { PRIORITY, isReading } from "@/lib/labels"
+import { PRIORITY, READING_HEX, isReading } from "@/lib/labels"
 
-// Free OpenStreetMap tiles: no API key needed. Shown in greyscale (index.css)
-// so the priority pins are the only colour on the map.
+// Dark map tiles from CARTO, built on OpenStreetMap data. No API key needed for a demo;
+// the priority pins are the only strong colour on the map.
 const SRI_LANKA_CENTER: [number, number] = [7.6, 80.7]
 
 interface Props {
@@ -30,10 +30,12 @@ export function CaseMap({ cases, selectedId, onSelect }: Props) {
   const ordered = [...located].sort((a, b) => b.priority - a.priority)
 
   return (
-    <MapContainer center={SRI_LANKA_CENTER} zoom={8} className="map-muted h-full w-full" scrollWheelZoom>
+    <MapContainer center={SRI_LANKA_CENTER} zoom={8} className="h-full w-full" scrollWheelZoom>
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        subdomains="abcd"
+        maxZoom={19}
       />
 
       {/* Pulse rings under unassigned critical cases */}
@@ -57,9 +59,9 @@ export function CaseMap({ cases, selectedId, onSelect }: Props) {
             center={[c.lat as number, c.lng as number]}
             radius={isSelected ? 12 : c.merged_count > 1 ? 10 : 8}
             pathOptions={{
-              color: isSelected ? "#101828" : "#ffffff",
+              color: isSelected ? "#ffffff" : "#0a131f",
               weight: isSelected ? 3 : 2,
-              fillColor: isReading(c) ? "#98a2b3" : PRIORITY[c.priority].hex,
+              fillColor: isReading(c) ? READING_HEX : PRIORITY[c.priority].hex,
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onSelect(c.id) }}

@@ -33,17 +33,17 @@ export default function StatsPage() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
       <PageHeader title="Statistics" intro="Every help request received, and where things stand. Updates every 15 seconds.">
         {offline && (
-          <span className="rounded bg-[#fef3dc] px-2 py-1 text-xs text-[#7a4d00]">Can't reach the backend. Showing sample cases.</span>
+          <span className="rounded-lg bg-alert-tint px-2.5 py-1.5 text-xs text-alert-text">Can't reach the backend. Showing sample cases.</span>
         )}
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatTile label="Requests" value={s.total} note={`${s.last24} in the last 24 hours`} />
         <StatTile label="Open" value={s.open} note="No team sent yet" />
-        <StatTile label="Critical and open" value={s.critical} color={s.critical ? PRIORITY[1].hex : undefined} />
+        <StatTile label="Critical and open" value={s.critical} color={s.critical ? PRIORITY[1].text : undefined} />
         <StatTile label="People reported" value={s.people} note="Total from all requests" />
         <StatTile label="Teams sent" value={s.assigned} note={`${s.resolved} reported helped`} />
-        <StatTile label="Need a person to check" value={s.review} color={s.review ? "#7a4d00" : undefined} note="Unclear location or AI unsure" />
+        <StatTile label="Need a person to check" value={s.review} color={s.review ? "#fcd27e" : undefined} note="Unclear location or AI unsure" />
       </div>
 
       <Panel title={`Requests per hour, last ${HOURS} hours`} className="mt-6">
@@ -58,7 +58,7 @@ export default function StatsPage() {
           <BarList rows={s.byNeed} />
         </Panel>
         <Panel title="Vulnerable people mentioned">
-          <BarList rows={s.byVulnerable} color="#ea6a12" />
+          <BarList rows={s.byVulnerable} color="#fb8a3c" />
         </Panel>
         <Panel title="By priority">
           <BarList rows={s.byPriority} />
@@ -130,7 +130,7 @@ function HourChart({ buckets }: { buckets: { start: number; value: number }[] })
         {buckets.map((b) => (
           <div key={b.start} className="group relative flex h-full flex-1 items-end">
             <div
-              className="w-full rounded-t bg-primary/80 transition-colors group-hover:bg-primary"
+              className="grow-y w-full rounded-t-md bg-gradient-to-t from-primary/50 to-primary transition-[filter] group-hover:brightness-125"
               style={{ height: `${(b.value / max) * 100}%`, minHeight: b.value ? 3 : 0 }}
               title={`${new Date(b.start).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}: ${b.value}`}
             />

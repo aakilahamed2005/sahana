@@ -242,6 +242,7 @@ const landingEn = {
   check: "Check",
   footerData: "River data: Irrigation Department, Hydrology and Disaster Management Division",
   footerWarn: "Always follow official warnings from the Disaster Management Centre",
+  floodNow: "{n} river gauges at flood level now",
 }
 
 type LandingStrings = typeof landingEn
@@ -272,6 +273,7 @@ const landingSi: LandingStrings = {
   check: "පරීක්ෂා කරන්න",
   footerData: "ගංගා දත්ත: වාරිමාර්ග දෙපාර්තමේන්තුව, ජල විද්‍යා සහ ආපදා කළමනාකරණ අංශය",
   footerWarn: "ආපදා කළමනාකරණ මධ්‍යස්ථානයේ නිල අනතුරු ඇඟවීම් සැමවිටම අනුගමනය කරන්න",
+  floodNow: "ජල මට්ටම් මාපක {n}ක් දැන් ගංවතුර මට්ටමේ",
 }
 
 const landingTa: LandingStrings = {
@@ -300,6 +302,7 @@ const landingTa: LandingStrings = {
   check: "சரிபார்",
   footerData: "ஆற்றுத் தரவு: நீர்ப்பாசனத் திணைக்களம், நீரியல் மற்றும் அனர்த்த முகாமைத்துவப் பிரிவு",
   footerWarn: "அனர்த்த முகாமைத்துவ நிலையத்தின் உத்தியோகபூர்வ எச்சரிக்கைகளை எப்போதும் பின்பற்றுங்கள்",
+  floodNow: "{n} ஆற்று நீர்மட்ட அளவீடுகள் இப்போது வெள்ள மட்டத்தில்",
 }
 
 export const LANDING: Record<UiLang, LandingStrings> = { en: landingEn, si: landingSi, ta: landingTa }

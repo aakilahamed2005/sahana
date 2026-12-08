@@ -178,19 +178,19 @@ export default function RequestHelpPage() {
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-8 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:pt-10">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:pt-14">
       <div className="min-w-0">
         <div className={font}>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight">{t.pageTitle}</h1>
+            <h1 className="text-[34px] leading-tight font-extrabold tracking-[-0.02em]">{t.pageTitle}</h1>
             <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t.pageIntro}</p>
-            <p className="mt-3 rounded-lg bg-emergency-tint px-3 py-2 text-sm font-medium text-emergency-text">{t.emergency}</p>
+            <a href="tel:117" className="mt-4 flex items-center gap-2.5 rounded-xl border border-emergency/30 bg-emergency-tint px-4 py-2.5 text-sm font-medium text-emergency-text transition-colors hover:border-emergency/60"><span className="size-2 flex-none rounded-full bg-emergency motion-safe:animate-pulse" />{t.emergency}</a>
 
             <div className="mt-8 space-y-6">
               {/* 1. Where */}
               <Step n={1} title={t.whereTitle}>
                 <div className="flex flex-wrap items-center gap-3">
                   {gps ? (
-                    <span className="inline-flex items-center gap-2 rounded-md bg-[#e2f3ec] px-3 py-2 text-sm text-[#0c6447]">
+                    <span className="animate-in fade-in zoom-in-95 inline-flex items-center gap-2 rounded-lg bg-safe-tint px-3 py-2 text-sm text-safe-text">
                       <Check className="size-4" aria-hidden />
                       {t.locationSet}
                       <span className="tabular-nums opacity-70">
@@ -201,13 +201,13 @@ export default function RequestHelpPage() {
                       </button>
                     </span>
                   ) : (
-                    <Button type="button" variant="outline" className="h-10" onClick={locate} disabled={locating}>
+                    <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={locate} disabled={locating}>
                       <Crosshair className="size-4" aria-hidden />
                       {locating ? t.locating : t.useLocation}
                     </Button>
                   )}
                 </div>
-                {gpsError && <p className="mt-2 text-sm text-[#7a4d00]">{t.locationFailed}</p>}
+                {gpsError && <p className="mt-2 text-sm text-alert-text">{t.locationFailed}</p>}
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
                   <Field label={t.address} hint={t.addressHint}>
@@ -238,15 +238,15 @@ export default function RequestHelpPage() {
                       aria-checked={water === w.id}
                       onClick={() => setWater(water === w.id ? null : w.id)}
                       className={cn(
-                        "flex flex-col items-center gap-2 rounded-lg border-2 px-1 py-2.5 text-xs font-medium transition-colors sm:text-sm",
-                        water === w.id ? "border-primary bg-accent text-primary" : "border-border bg-card hover:border-primary/50",
+                        "flex flex-col items-center gap-2 rounded-xl border-2 px-1 py-3 text-xs font-medium transition-all duration-200 sm:text-sm",
+                        water === w.id ? "border-primary bg-accent text-accent-foreground shadow-[0_0_0_4px_rgb(90_162_255/0.12)]" : "border-border bg-background/40 hover:border-primary/50",
                       )}
                     >
                       {/* A small gauge: how high the water reaches */}
-                      <span className="relative h-10 w-5 overflow-hidden rounded-sm border border-current/30 bg-background">
+                      <span className="relative h-11 w-6 overflow-hidden rounded-md border border-current/30 bg-background">
                         <span
-                          className="absolute inset-x-0 bottom-0 bg-[#1f5fad]/70"
-                          style={{ height: `${w.fill}%` }}
+                          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary to-primary/50 transition-[height] duration-500"
+                          style={{ height: water === w.id ? `${w.fill}%` : `${w.fill * 0.85}%` }}
                           aria-hidden
                         />
                       </span>
@@ -258,7 +258,7 @@ export default function RequestHelpPage() {
                 <div className="mt-5 grid gap-5 sm:grid-cols-[180px_minmax(0,1fr)]">
                   <div>
                     <p className="mb-2 text-sm font-medium">{t.people}</p>
-                    <div className="flex h-10 items-center rounded-md border border-input bg-card">
+                    <div className="flex h-11 items-center rounded-xl border border-input bg-background/50">
                       <button
                         type="button"
                         className="h-full px-3 text-muted-foreground hover:text-foreground"
@@ -324,7 +324,7 @@ export default function RequestHelpPage() {
                   <Button
                     type="button"
                     variant={recording ? "destructive" : "outline"}
-                    className="h-10"
+                    className={cn("h-11 rounded-xl", recording && "shadow-[0_0_0_4px_rgb(240_70_58/0.25)] motion-safe:animate-pulse")}
                     onClick={toggleRecording}
                     aria-pressed={recording}
                   >
@@ -333,7 +333,7 @@ export default function RequestHelpPage() {
                   </Button>
                   <label
                     className={cn(
-                      "inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-secondary focus-within:ring-2 focus-within:ring-ring",
+                      "inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-input bg-background/40 px-4 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-secondary focus-within:ring-2 focus-within:ring-ring",
                       photos.length >= MAX_PHOTOS && "pointer-events-none opacity-50",
                     )}
                   >
@@ -351,12 +351,12 @@ export default function RequestHelpPage() {
                     />
                   </label>
                 </div>
-                {micError && <p className="mt-2 text-sm text-[#7a4d00]">{t.micFailed}</p>}
+                {micError && <p className="mt-2 text-sm text-alert-text">{t.micFailed}</p>}
 
                 {(voice || photos.length > 0) && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {voice && (
-                      <span className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-primary">
+                      <span className="animate-in fade-in zoom-in-95 inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
                         <Check className="size-4" aria-hidden />
                         {t.voiceReady}
                         <button type="button" onClick={() => setVoice(null)} aria-label={t.remove}>
@@ -366,7 +366,7 @@ export default function RequestHelpPage() {
                     )}
                     {photos.map((p, i) => (
                       <span key={p.url} className="relative">
-                        <img src={p.url} alt="" className="size-16 rounded-md border object-cover" />
+                        <img src={p.url} alt="" className="animate-in fade-in zoom-in-90 size-16 rounded-lg border object-cover" />
                         <button
                           type="button"
                           onClick={() => {
@@ -414,12 +414,12 @@ export default function RequestHelpPage() {
                     type="checkbox"
                     checked={forOther}
                     onChange={(e) => setForOther(e.target.checked)}
-                    className="mt-0.5 size-4 accent-[#1f5fad]"
+                    className="mt-0.5 size-4 accent-primary"
                   />
                   {t.forOther}
                 </label>
                 {forOther && (
-                  <div className="mt-3 grid gap-4 rounded-lg bg-secondary/60 p-3 sm:grid-cols-2">
+                  <div className="animate-in fade-in slide-in-from-top-1 mt-3 grid gap-4 rounded-xl border bg-background/40 p-4 sm:grid-cols-2">
                     <Field label={t.otherName}>
                       <input value={otherName} onChange={(e) => setOtherName(e.target.value)} className={inputCls} maxLength={120} />
                     </Field>
@@ -440,14 +440,14 @@ export default function RequestHelpPage() {
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 size-4 accent-[#1f5fad]"
+                    className="mt-0.5 size-4 accent-primary"
                   />
                   {t.consent}
                 </label>
               </Step>
 
               {errors.length > 0 && (
-                <ul role="alert" className="space-y-1 rounded-lg bg-[#fdeceb] px-4 py-3 text-sm text-[#a8180e]">
+                <ul role="alert" className="animate-in fade-in slide-in-from-bottom-1 space-y-1 rounded-xl border border-emergency/30 bg-emergency-tint px-4 py-3 text-sm text-emergency-text">
                   {errors.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
@@ -455,7 +455,7 @@ export default function RequestHelpPage() {
               )}
 
               <Button
-                className="h-14 w-full rounded-2xl bg-emergency text-[17px] font-semibold hover:bg-emergency-dark"
+                className="h-14 w-full rounded-2xl bg-emergency text-[17px] font-semibold text-white shadow-[0_10px_30px_rgb(229_53_42/0.35)] transition-all hover:bg-[#ef4136] hover:shadow-[0_14px_40px_rgb(229_53_42/0.5)] active:scale-[0.99]"
                 disabled={busy || recording}
                 onClick={send}
               >
@@ -471,13 +471,13 @@ export default function RequestHelpPage() {
 }
 
 const inputCls =
-  "h-10 w-full rounded-md border border-input bg-card px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/20"
+  "h-11 w-full rounded-xl border border-input bg-background/50 px-3.5 text-base outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted-foreground/70 focus:border-primary focus:bg-background focus:ring-4 focus:ring-ring/15"
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-4 sm:p-5">
-      <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+    <section className="rounded-2xl border bg-card/80 p-5 transition-colors focus-within:border-primary/40 sm:p-6">
+      <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground ring-1 ring-primary/30">
           {n}
         </span>
         {title}
@@ -507,11 +507,11 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-        on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-primary/50",
+        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 active:scale-95",
+        on ? "border-primary bg-primary font-medium text-primary-foreground" : "border-input bg-background/40 hover:border-primary/50",
       )}
     >
-      {on && <Check className="size-3.5" aria-hidden />}
+      {on && <Check className="animate-in zoom-in-50 size-3.5" aria-hidden />}
       {children}
     </button>
   )
@@ -542,7 +542,7 @@ function Situation() {
 
   return (
     <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-      <section className="rounded-xl border bg-card">
+      <section className="rounded-2xl border bg-card/80">
         <div className="border-b px-4 py-3">
           <h2 className="text-sm font-semibold">Rivers right now</h2>
           {asOf && <p className="mt-0.5 text-xs text-muted-foreground">Latest reading {formatDateTime(asOf)}</p>}
@@ -550,7 +550,7 @@ function Situation() {
         <div className="grid grid-cols-3 divide-x border-b text-center">
           {(["major", "minor", "alert"] as const).map((k) => (
             <div key={k} className="px-2 py-3">
-              <p className="text-xl font-bold tabular-nums" style={{ color: count(k) ? GAUGE_STATUS[k].hex : undefined }}>
+              <p className="text-xl font-bold tabular-nums" style={{ color: count(k) ? GAUGE_STATUS[k].text : undefined }}>
                 {stations ? count(k) : "–"}
               </p>
               <p className="text-xs text-muted-foreground">{GAUGE_STATUS[k].label}</p>
@@ -580,7 +580,7 @@ function Situation() {
       </section>
 
       {stats && (
-        <section className="rounded-xl border bg-card px-4 py-3">
+        <section className="rounded-2xl border bg-card/80 px-4 py-3">
           <h2 className="text-sm font-semibold">Requests</h2>
           <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
             <div>
@@ -601,7 +601,7 @@ function Situation() {
 
       <Link
         to="/track"
-        className="block rounded-xl border bg-card px-4 py-3 text-sm hover:bg-secondary/60"
+        className="block rounded-2xl border bg-card/80 px-4 py-3 text-sm transition-colors hover:border-primary/40"
       >
         <span className="font-semibold">Already sent a request?</span>
         <span className="mt-0.5 block text-muted-foreground">Check it with your reference number.</span>

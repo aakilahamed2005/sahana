@@ -8,10 +8,10 @@ export function PriorityBadge({ priority, className }: { priority: Case["priorit
   const p = PRIORITY[priority]
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-semibold", className)}
+      className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold", className)}
       style={{ backgroundColor: p.tint, color: p.text }}
     >
-      <span className="size-1.5 rounded-full" style={{ backgroundColor: p.hex }} />
+      <span className="size-1.5 rounded-full" style={{ backgroundColor: p.hex, boxShadow: priority === 1 ? `0 0 8px ${p.hex}` : undefined }} />
       {p.label}
     </span>
   )
@@ -22,10 +22,10 @@ export function Chip({ children, tone = "reason" }: { children: ReactNode; tone?
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-xs",
-        tone === "reason" && "bg-secondary text-foreground",
-        tone === "flag" && "bg-[#fef3dc] text-[#7a4d00]",
-        tone === "info" && "bg-accent text-primary",
+        "inline-flex items-center rounded-md px-2 py-0.5 text-xs",
+        tone === "reason" && "bg-secondary text-foreground/90",
+        tone === "flag" && "bg-alert-tint text-alert-text",
+        tone === "info" && "bg-accent text-accent-foreground",
       )}
     >
       {children}

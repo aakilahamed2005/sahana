@@ -8,6 +8,7 @@ import { SAMPLE_CASES } from "@/lib/sampleCases"
 import { CaseCard } from "@/components/CaseCard"
 import { CaseDetail } from "@/components/CaseDetail"
 import { CaseMap } from "@/components/CaseMap"
+import { CountUp, LiveDot } from "@/components/ui-bits"
 import { cn } from "@/lib/utils"
 
 const REFRESH_MS = 5000
@@ -130,20 +131,24 @@ export default function DashboardPage() {
   return (
     <div className="flex h-full flex-col">
       {/* Title and quick actions */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b bg-card px-4 py-3.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b bg-navy/80 px-5 py-4 backdrop-blur">
         <div>
-          <h1 className="text-xl font-semibold">Dashboard</h1>
-          <p className="text-[13px] text-muted-foreground">Requests ranked by urgency. Updates every few seconds.</p>
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl font-bold tracking-tight">Dashboard</h1>
+            {!offline && <LiveDot />}
+          </div>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">Requests ranked by urgency. Updates every few seconds.</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-5">
           <button
             type="button"
             onClick={() => void onSimulateSurge()}
             disabled={simulating || offline}
-            className="flex items-center gap-2 rounded-full bg-[#d92d20] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#b42318] disabled:cursor-not-allowed disabled:opacity-60"
+            title="Demo only: sends 6 made-up flood messages, including one duplicate"
+            className="flex items-center gap-2 rounded-full border border-emergency/40 bg-emergency-tint px-4 py-2 text-xs font-semibold text-emergency-text transition-colors hover:border-emergency/70 hover:bg-emergency/25 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Zap className="size-3.5" aria-hidden />
-            {simulating ? "Simulating Surge…" : "Simulate Flood Surge"}
+            <Zap className={cn("size-3.5", simulating && "animate-pulse")} aria-hidden />
+            {simulating ? "Simulating surge…" : "Simulate flood surge"}
           </button>
           <QuickAction to="/console/import" icon={Upload} label="Import chat" />
           <QuickAction to="/console/rivers" icon={Waves} label="Add reading" />
@@ -151,26 +156,26 @@ export default function DashboardPage() {
         </div>
       </div>
       {surgeError && (
-        <div className="border-b bg-[#fdeceb] px-4 py-1.5 text-xs text-[#a8180e]">{surgeError}</div>
+        <div className="border-b bg-emergency-tint px-4 py-1.5 text-xs text-emergency-text">{surgeError}</div>
       )}
 
       {/* Live counts */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-1 border-b bg-card px-4 py-2.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-navy/60 px-5 py-3">
         <Stat label="open" value={stats.open} />
-        <Stat label="critical" value={stats.critical} color="#d92d20" />
-        <Stat label="need review" value={stats.review} color="#7a4d00" />
+        <Stat label="critical" value={stats.critical} color="#ff9b92" />
+        <Stat label="need review" value={stats.review} color="#fcd27e" />
         <Stat label="duplicates merged" value={stats.merged} />
-        <Stat label="waiting for AI" value={stats.reading} color="#1f5fad" />
+        <Stat label="waiting for AI" value={stats.reading} color="#a9cdff" />
         {offline && (
-          <span className="ml-auto rounded-md bg-alert-tint px-2 py-1 text-xs text-alert-text">
+          <span className="ml-auto rounded-lg bg-alert-tint px-2.5 py-1.5 text-xs text-alert-text">
             Can't reach the backend. Showing sample cases.
           </span>
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_340px] 2xl:grid-cols-[360px_minmax(0,1fr)_400px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_340px] 2xl:grid-cols-[360px_minmax(0,1fr)_400px]">
         {/* Left: queue */}
-        <aside className="flex min-h-0 flex-col border-r bg-card">
+        <aside className="flex max-h-[60vh] min-h-0 flex-col border-r bg-card/90 lg:max-h-none">
           <div className="flex border-b px-2" role="tablist" aria-label="Case lanes">
             <LaneTab active={lane === "queue"} onClick={() => setLane("queue")} label="Queue" n={lanes.queue.length} />
             <LaneTab active={lane === "review"} onClick={() => setLane("review")} label="Review" n={lanes.review.length} />
@@ -185,13 +190,13 @@ export default function DashboardPage() {
         </aside>
 
         {/* Centre: map */}
-        <section className="relative min-h-0">
+        <section className="relative min-h-[380px] lg:min-h-0">
           <CaseMap cases={all.filter((c) => c.status === "open")} selectedId={selectedId} onSelect={setSelectedId} />
           <Legend unplaced={all.filter((c) => c.status === "open" && c.lat === null).length} />
         </section>
 
         {/* Right: detail */}
-        <aside className="min-h-0 overflow-y-auto border-l bg-card">
+        <aside className="min-h-0 overflow-y-auto border-l bg-card/90">
           <CaseDetail c={selected} onAssign={onAssign} onRetry={onRetry} onResolve={onResolve} />
         </aside>
       </div>
@@ -201,8 +206,8 @@ export default function DashboardPage() {
 
 function QuickAction({ to, icon: Icon, label }: { to: string; icon: typeof Upload; label: string }) {
   return (
-    <Link to={to} className="group flex flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-      <span className="flex size-10 items-center justify-center rounded-full bg-primary text-white transition-colors group-hover:bg-navy">
+    <Link to={to} className="group flex flex-col items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+      <span className="flex size-10 items-center justify-center rounded-full border border-primary/30 bg-accent text-primary transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
         <Icon className="size-[18px]" aria-hidden />
       </span>
       {label}
@@ -218,11 +223,11 @@ const EMPTY: Record<Lane, string> = {
 
 function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div className="flex items-baseline gap-1.5">
-      <span className="text-xl font-bold tabular-nums" style={color && value > 0 ? { color } : undefined}>
-        {value}
+    <div className="flex items-baseline gap-2 rounded-xl border bg-card/70 px-3.5 py-2">
+      <span className="text-xl font-bold tracking-tight tabular-nums" style={color && value > 0 ? { color } : undefined}>
+        <CountUp value={value} duration={600} />
       </span>
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -240,18 +245,18 @@ function LaneTab({ active, onClick, label, n }: { active: boolean; onClick: () =
       )}
     >
       {label}
-      <span className="rounded bg-secondary px-1.5 text-xs tabular-nums text-muted-foreground">{n}</span>
+      <span className={cn("rounded-md px-1.5 text-xs tabular-nums", active ? "bg-primary/20 text-accent-foreground" : "bg-secondary text-muted-foreground")}>{n}</span>
     </button>
   )
 }
 
 function Legend({ unplaced }: { unplaced: number }) {
   return (
-    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] rounded-md border bg-card/95 px-3 py-2 text-xs">
+    <div className="glass pointer-events-none absolute bottom-4 left-4 z-[500] rounded-xl border border-white/10 px-3.5 py-2.5 text-xs">
       <div className="flex gap-3">
         {([1, 2, 3, 4] as const).map((p) => (
           <span key={p} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ backgroundColor: PRIORITY[p].hex }} />
+            <span className="size-2.5 rounded-full ring-2 ring-black/40" style={{ backgroundColor: PRIORITY[p].hex }} />
             {PRIORITY[p].label}
           </span>
         ))}
